@@ -152,33 +152,78 @@ meta.appendChild(document.createTextNode(" "));
 meta.appendChild(actionButton("Delete","danger",async function(){if(!confirm("Delete this media item and its cloud object?"))return;var file=await client.storage.from("public-gallery").remove([asset.object_path]);if(file.error){message("uploadStatus",file.error.message,true);return;}var row=await client.from("media_assets").delete().eq("id",asset.id);if(row.error){message("uploadStatus",row.error.message,true);return;}await log("MEDIA_DELETED",asset.object_path);await mediaList();await dashboard();}));
 card.appendChild(meta);client.storage.from("public-gallery").createSignedUrl(asset.object_path,3600).then(function(res){if(!res.error)preview.src=res.data.signedUrl;});return card;
 }
-async function mediaList(){
+async function mediaList(options){
+var quiet=!!(options&&options.quiet);
 var result=await client.from("media_assets").select("*").order("created_at",{ascending:false}).limit(300);
-if(result.error){message("uploadStatus",result.error.message,true);return;}
+if(result.error){if(!quiet)message("uploadStatus",result.error.message,true);return false;}
 var grid=el("mediaGrid");grid.replaceChildren();
 (result.data||[]).forEach(function(asset){grid.appendChild(mediaCard(asset));});
 if(!result.data||!result.data.length)grid.textContent="No media uploaded yet.";
-message("uploadStatus",(result.data||[]).length+" media record(s).");
+if(!quiet)message("uploadStatus",(result.data||[]).length+" media record(s).");
+return true;
+}
+function mediaType(file){
+var type=(file.type||"").toLowerCase();
+if(/^image\/(jpeg|png|webp|gif)$|^video\/(mp4|webm|quicktime)$/.test(type))return type;
+var extension=(file.name.split(".").pop()||"").toLowerCase();
+var byExtension={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime"};
+return byExtension[extension]||"";
+}
+function setUploadProgress(value){
+var progress=el("uploadProgress");if(!progress)return;
+progress.value=Math.max(0,Math.min(100,Number(value)||0));
+progress.setAttribute("aria-valuetext",Math.round(progress.value)+"% complete");
+}
+async function uploadMediaObject(path,file,contentType,onProgress){
+var cfg=window.KTH_SUPABASE_CONFIG||{};
+if(file.size>6*1024*1024&&window.tus&&typeof window.tus.Upload==="function"){
+var sessionResult=await client.auth.getSession();
+var accessToken=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.access_token;
+if(sessionResult.error)throw sessionResult.error;
+if(!accessToken)throw new Error("Your owner session expired. Sign in again and retry the upload.");
+var projectRef="";
+try{projectRef=new URL(cfg.url).hostname.split(".")[0];}catch(e){}
+if(!projectRef)throw new Error("The Supabase project URL is missing or invalid.");
+await new Promise(function(resolve,reject){
+var task=new window.tus.Upload(file,{
+endpoint:"https://"+projectRef+".storage.supabase.co/storage/v1/upload/resumable",
+retryDelays:[0,3000,5000,10000,20000],
+chunkSize:6*1024*1024,
+uploadDataDuringCreation:true,
+removeFingerprintOnSuccess:true,
+headers:{apikey:cfg.anonKey,authorization:"Bearer "+accessToken},
+metadata:{bucketName:"public-gallery",objectName:path,contentType:contentType,cacheControl:"3600"},
+onProgress:function(sent,total){onProgress(total?sent/total*100:0);},
+onError:function(error){reject(error);},
+onSuccess:function(){resolve();}
+});
+task.start();
+});
+return;
+}
+var direct=await client.storage.from("public-gallery").upload(path,file,{cacheControl:"3600",upsert:false,contentType:contentType});
+if(direct.error)throw direct.error;
+onProgress(100);
 }
 async function uploadMedia(){
 var input=el("mediaFiles"),files=Array.prototype.slice.call(input.files||[]),caption=el("mediaCaption").value.trim();
 if(!files.length){message("uploadStatus","Choose one or more photos/videos first.",true);return;}
-var button=el("uploadButton"),done=0;button.disabled=true;
+var button=el("uploadButton"),progress=el("uploadProgress"),done=0;button.disabled=true;setUploadProgress(0);
+if(progress)progress.hidden=false;
 try{
 for(var i=0;i<files.length;i++){
 var file=files[i];
-if(file.size>50*1024*1024)throw new Error(file.name+" exceeds the 50 MB free-plan per-file upload limit.");
-if(!/^image\/(jpeg|png|webp|gif)$|^video\/(mp4|webm|quicktime)$/.test(file.type))throw new Error(file.name+" is not an allowed image/video format.");
+if(file.size>50*1024*1024)throw new Error(file.name+" exceeds the 50 MiB per-file limit for this Storage bucket.");
+var contentType=mediaType(file);if(!contentType)throw new Error(file.name+" is not an allowed image/video format. Use JPG, PNG, WebP, GIF, MP4, WebM or MOV.");
 var safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path="gallery/"+user.id+"/"+Date.now()+"-"+i+"-"+safe;
-message("uploadStatus","Uploading "+(i+1)+" of "+files.length+": "+file.name);
-var upload=await client.storage.from("public-gallery").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-if(upload.error)throw upload.error;
-var meta=await client.from("media_assets").insert({object_path:path,media_type:file.type,caption:caption,is_published:true,uploaded_by:user.id});
+message("uploadStatus","Uploading "+(i+1)+" of "+files.length+": "+file.name+" (0%)");
+await uploadMediaObject(path,file,contentType,function(percent){var overall=((i+percent/100)/files.length)*100;setUploadProgress(overall);message("uploadStatus","Uploading "+(i+1)+" of "+files.length+": "+file.name+" ("+Math.round(percent)+"%)");});
+var meta=await client.from("media_assets").insert({object_path:path,media_type:contentType,caption:caption,is_published:true,uploaded_by:user.id});
 if(meta.error){await client.storage.from("public-gallery").remove([path]);throw meta.error;}
-done++;await log("MEDIA_UPLOADED",path);
+done++;setUploadProgress((done/files.length)*100);await log("MEDIA_UPLOADED",path);
 }
-input.value="";el("mediaCaption").value="";message("uploadStatus",done+" file(s) uploaded and published.");await mediaList();await dashboard();
-}catch(error){message("uploadStatus","Upload stopped after "+done+" file(s): "+(error.message||"Unknown error"),true);await mediaList();}
+input.value="";el("mediaCaption").value="";var refreshed=await mediaList({quiet:true});await dashboard();message("uploadStatus",refreshed?done+" file(s) uploaded and published.":done+" file(s) uploaded. The media list did not refresh; reload this page to verify.",!refreshed);
+}catch(error){var detail=error&&error.message?error.message:String(error||"Unknown error");await mediaList({quiet:true});message("uploadStatus","Upload stopped after "+done+" file(s): "+detail,true);}
 finally{button.disabled=false;}
 }
 function fillFilters(){
@@ -299,3 +344,4 @@ client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:tr
 var session=await client.auth.getSession();if(session.data&&session.data.session)await authorize(session.data.session.user);
 });
 })();
+
