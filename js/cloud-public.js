@@ -115,7 +115,8 @@ window.KTHCloud={
  isConfigured:function(){return !!client;},
  submitBooking:submitBooking,
  checkBooking:checkBooking,
- loadGallery:loadGallery,\n loadHomeMedia:loadHomeMedia,
+ loadGallery:loadGallery,
+ loadHomeMedia:loadHomeMedia,
  askGemini:askGemini
 };
 document.addEventListener("DOMContentLoaded",function(){loadGallery("all");loadHomeMedia();});
