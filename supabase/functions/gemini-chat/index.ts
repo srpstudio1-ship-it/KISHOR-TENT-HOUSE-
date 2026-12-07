@@ -120,34 +120,46 @@ Deno.serve(async (request: Request) => {
   }
   input.push({ type: "user_input", content: message });
 
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
-  const requestBody = {
-    model,
-    store: false,
-    system_instruction: baseInstruction + "\n\nBUSINESS KNOWLEDGE (owner-maintained reference facts):\n" + (knowledge || "No additional owner-published knowledge has been added yet."),
-    input,
-    generation_config: { max_output_tokens: 700, temperature: 0.35 }
-  };
+  const preferredModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+  const models = [...new Set([preferredModel, "gemini-3.8-flash", "gemini-3.5-flash-lite"] )];
+  let model = preferredModel;
+  let response: Response | null = null;
+  let result: any = {};
 
-  let response: Response;
-  try {
-    response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
-      body: JSON.stringify(requestBody),
-      signal: AbortSignal.timeout(25000)
-    });
-  } catch (error) {
-    console.error("Gemini network error:", error);
-    return jsonResponse({ error: "Gemini could not be reached right now. Please try again." }, 502);
+  for (const candidate of models) {
+    const requestBody = {
+      model: candidate,
+      store: false,
+      system_instruction: baseInstruction + "\n\nBUSINESS KNOWLEDGE (owner-maintained reference facts):\n" + (knowledge || "No additional owner-published knowledge has been added yet."),
+      input,
+      generation_config: { max_output_tokens: 700, temperature: 0.35 }
+    };
+
+    try {
+      response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
+        body: JSON.stringify(requestBody),
+        signal: AbortSignal.timeout(25000)
+      });
+    } catch (error) {
+      console.error("Gemini network error:", error);
+      continue;
+    }
+
+    const raw = await response.text();
+    try { result = JSON.parse(raw); } catch (_) { result = {}; }
+    if (response.ok) {
+      model = candidate;
+      break;
+    }
+
+    console.error("Gemini API error:", response.status, JSON.stringify(result).slice(0, 800));
+    if (![429, 500, 502, 503, 504].includes(response.status)) break;
   }
 
-  const raw = await response.text();
-  let result: any;
-  try { result = JSON.parse(raw); } catch (_) { result = {}; }
-  if (!response.ok) {
-    console.error("Gemini API error:", response.status, JSON.stringify(result).slice(0, 800));
-    return jsonResponse({ error: "The Gemini assistant encountered a temporary error. Please try again or contact our team." }, 502);
+  if (!response || !response.ok) {
+    return jsonResponse({ error: "The Gemini assistant is temporarily busy. Please try again or contact our team." }, 502);
   }
 
   const outputs = Array.isArray(result?.steps) ? result.steps.filter((step: any) => step?.type === "model_output") : [];
@@ -157,3 +169,4 @@ Deno.serve(async (request: Request) => {
 
   return jsonResponse({ reply, model, remainingNote: "AI responses are informational; staff confirms availability and final pricing." });
 });
+
