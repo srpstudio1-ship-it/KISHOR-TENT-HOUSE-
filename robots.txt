@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /owner-console.html
+Disallow: /kth-private-desk-7q4m.html
 Disallow: /supabase/
 Sitemap: https://srpstudio1-ship-it.github.io/KISHOR-TENT-HOUSE-/sitemap.xml
