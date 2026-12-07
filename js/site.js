@@ -1,118 +1,54 @@
 (function(){
 "use strict";
 function byId(id){return document.getElementById(id);}
-function addMessage(text,role){
-  var container=byId("assistantMessages");if(!container)return;
-  var bubble=document.createElement("div");bubble.className="assistant-message "+(role==="user"?"user-message":"bot-message");bubble.textContent=text;container.appendChild(bubble);container.scrollTop=container.scrollHeight;
-}
-function showAssistant(open){
-  var panel=byId("assistantPanel"),launcher=byId("assistantLauncher");
-  panel.classList.toggle("open",open);panel.setAttribute("aria-hidden",String(!open));
-  launcher.classList.toggle("hidden",open);
-  if(open)byId("assistantInput").focus();
-}
-function setLanguage(language){
-  document.documentElement.lang=language==="hi"?"hi":"en";
-  document.querySelectorAll("[data-en][data-hi]").forEach(function(node){
-    var value=node.getAttribute(language==="hi"?"data-hi":"data-en");
-    if(value!==null){
-      if(node.tagName==="INPUT"||node.tagName==="TEXTAREA")node.placeholder=value;
-      else if(node.children.length===0)node.textContent=value;
-      else {var textNode=Array.prototype.slice.call(node.childNodes).find(function(child){return child.nodeType===3;});if(textNode)textNode.textContent=value;else node.innerHTML=value;}
-    }
-  });
-  var button=byId("languageSwitch");button.querySelector("span").textContent=language==="hi"?"English":"हिन्दी";
-}
-function setGalleryFilter(filter){
-  document.querySelectorAll("[data-gallery-filter]").forEach(function(button){button.classList.toggle("active",button.getAttribute("data-gallery-filter")===filter);});
-  if(window.KTHCloud)window.KTHCloud.loadGallery(filter);
-}
-function openLightbox(url,type,caption){
-  var root=byId("galleryLightbox"),holder=byId("lightboxContent");holder.replaceChildren();
-  var media;
-  if((type||"").indexOf("video/")===0){media=document.createElement("video");media.controls=true;media.autoplay=true;media.playsInline=true;}
-  else{media=document.createElement("img");media.alt=caption||"Kishor Tent House event";}
-  media.src=url;holder.appendChild(media);byId("lightboxCaption").textContent=caption||"";
-  root.classList.add("open");root.setAttribute("aria-hidden","false");
-  document.body.style.overflow="hidden";
-}
-function closeLightbox(){
-  var root=byId("galleryLightbox");root.classList.remove("open");root.setAttribute("aria-hidden","true");
-  var video=root.querySelector("video");if(video)video.pause();
-  byId("lightboxContent").replaceChildren();document.body.style.overflow="";
-}
+function safeText(node,value){if(!node)return;var textNode=Array.prototype.slice.call(node.childNodes).find(function(child){return child.nodeType===3;});if(textNode)textNode.textContent=value;else if(!node.children.length)node.textContent=value;}
+function addMessage(value,role){var box=byId("assistantMessages");if(!box)return;var node=document.createElement("div");node.className="assistant-message "+(role==="user"?"user-message":"bot-message");node.textContent=value;box.appendChild(node);box.scrollTop=box.scrollHeight;}
+function showAssistant(open){var panel=byId("assistantPanel"),launcher=byId("assistantLauncher");if(!panel||!launcher)return;panel.classList.toggle("open",open);panel.setAttribute("aria-hidden",String(!open));launcher.classList.toggle("hidden",open);if(open&&byId("assistantInput"))byId("assistantInput").focus();}
+function openLightbox(url,type,caption){var root=byId("galleryLightbox"),holder=byId("lightboxContent");if(!root||!holder)return;holder.replaceChildren();var media;if((type||"").indexOf("video/")===0){media=document.createElement("video");media.controls=true;media.autoplay=true;media.playsInline=true;}else{media=document.createElement("img");media.alt=caption||"Kishor Tent House gallery";}media.src=url;holder.appendChild(media);if(byId("lightboxCaption"))byId("lightboxCaption").textContent=caption||"";root.classList.add("open");root.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
+function closeLightbox(){var root=byId("galleryLightbox");if(!root)return;root.classList.remove("open");root.setAttribute("aria-hidden","true");var video=root.querySelector("video");if(video)video.pause();if(byId("lightboxContent"))byId("lightboxContent").replaceChildren();document.body.style.overflow="";}
+function setLanguage(language){var useHindi=language==="hi";document.documentElement.lang=useHindi?"hi":"en";document.querySelectorAll("[data-en][data-hi]").forEach(function(node){var value=node.getAttribute(useHindi?"data-hi":"data-en");if(value===null)return;if(node.tagName==="INPUT"||node.tagName==="TEXTAREA")node.placeholder=value;else safeText(node,value);});var button=byId("languageSwitch");if(button){var label=button.querySelector("span");if(label)label.textContent=useHindi?"English":"हिन्दी";}}
 window.KTHSite={openLightbox:openLightbox,closeLightbox:closeLightbox,setLanguage:setLanguage};
-
+function whatsappUrl(data,reference){var lines=["New Kishor Tent House event enquiry",reference?"Reference: "+reference:"","Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Event date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].filter(Boolean);return "https://wa.me/919892880155?text="+encodeURIComponent(lines.join("\n"));}
+function addWhatsAppLink(status,url,label){status.replaceChildren(document.createTextNode(" "));var link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.className="form-fallback-link";link.textContent=label;status.appendChild(link);}
+function setupBookingForm(){
+var form=byId("publicBookingForm");if(!form)return;
+var date=byId("bookingDate");if(date){var now=new Date();date.min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}
+form.addEventListener("submit",async function(event){
+event.preventDefault();if(!form.reportValidity())return;
+var data={name:byId("bookingName").value.trim(),phone:byId("bookingPhone").value.replace(/\D/g,""),event:byId("bookingEvent").value,date:byId("bookingDate").value,guests:byId("bookingGuests")?byId("bookingGuests").value:"",venue:byId("bookingVenue")?byId("bookingVenue").value.trim():"",notes:byId("bookingNotes")?byId("bookingNotes").value.trim():""};
+var status=byId("bookingFormStatus"),button=byId("bookingSubmit");if(status){status.className="form-status";status.textContent="Submitting your enquiry...";}
+if(button){button.disabled=true;button.classList.add("is-loading");}
+try{
+var reference=await window.KTHCloud.submitBooking(data);
+if(status){status.textContent="Your enquiry has been saved. Reference: "+reference+". Send the details to our team on WhatsApp:";addWhatsAppLink(status,whatsappUrl(data,reference),"Continue to WhatsApp");}
+form.reset();
+}catch(error){
+if(status){status.className="form-status error";status.textContent=(error.message||"The online enquiry service is not connected.")+" The enquiry has not been saved online. You can still send it to our team:";addWhatsAppLink(status,whatsappUrl(data,""),"Open WhatsApp with your enquiry");}
+}
+finally{if(button){button.disabled=false;button.classList.remove("is-loading");}}
+});
+}
+function setupStatusForm(){var form=byId("statusForm");if(!form)return;form.addEventListener("submit",async function(event){event.preventDefault();if(!form.reportValidity())return;var button=byId("statusSubmit"),result=byId("statusResult");button.disabled=true;result.textContent="Checking your enquiry...";try{var data=await window.KTHCloud.checkBooking(byId("statusReference").value.trim(),byId("statusPhone").value.replace(/\D/g,""));if(!data){result.textContent="No matching enquiry was found. Check the reference and registered mobile number, or contact our team.";return;}var date=new Date(data.event_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});result.textContent="Reference "+data.public_reference+" · "+data.status+" · "+data.event_type+" · "+date+". This is an enquiry status, not final booking confirmation.";}catch(error){result.textContent=error.message||"The status service is unavailable. Please contact our team."; }finally{button.disabled=false;}});}
+function setupGallery(){
+document.querySelectorAll("[data-local-gallery][data-static-image]").forEach(function(item){item.addEventListener("click",function(){openLightbox(item.getAttribute("data-static-image"),"image/",item.getAttribute("data-static-caption")||"");});});
+document.querySelectorAll("[data-gallery-filter]").forEach(function(button){button.addEventListener("click",function(){var filter=button.getAttribute("data-gallery-filter");document.querySelectorAll("[data-gallery-filter]").forEach(function(other){other.classList.toggle("active",other===button);});if(window.KTHCloud&&window.KTHCloud.isConfigured&&window.KTHCloud.isConfigured()){window.KTHCloud.loadGallery(filter);return;}var items=Array.prototype.slice.call(document.querySelectorAll("[data-local-gallery]"));var visible=0;items.forEach(function(item){var match=filter==="all"||item.getAttribute("data-media-kind")===filter;item.hidden=!match;if(match)visible++;});var grid=byId("galleryGrid"),empty=byId("galleryFilterEmpty");if(grid&&visible===0){if(!empty){empty=document.createElement("p");empty.id="galleryFilterEmpty";empty.className="gallery-filter-empty";grid.appendChild(empty);}empty.textContent="No videos have been published to this gallery yet.";empty.hidden=false;}else if(empty)empty.hidden=true;});});
+}
+function setupAssistant(){
+if(byId("assistantLauncher"))byId("assistantLauncher").addEventListener("click",function(){showAssistant(true);});
+if(byId("assistantClose"))byId("assistantClose").addEventListener("click",function(){showAssistant(false);});
+var form=byId("assistantForm");if(form)form.addEventListener("submit",async function(event){event.preventDefault();var input=byId("assistantInput"),message=input.value.trim();if(!message)return;addMessage(message,"user");input.value="";var send=byId("assistantSend"),typing=document.createElement("div");send.disabled=true;typing.className="assistant-typing";typing.textContent="Kishor AI is preparing a reply...";byId("assistantMessages").appendChild(typing);var history=window.KTHChatHistory||[];try{var reply=await window.KTHCloud.askGemini(message,history);addMessage(reply,"bot");history.push({role:"user",text:message},{role:"model",text:reply});window.KTHChatHistory=history.slice(-10);}catch(error){addMessage(error.message||"The AI assistant is not available. Please contact our team.","bot");}finally{typing.remove();send.disabled=false;input.focus();}});
+document.querySelectorAll("[data-ai-prompt]").forEach(function(button){button.addEventListener("click",function(){showAssistant(true);if(byId("assistantInput"))byId("assistantInput").value=button.getAttribute("data-ai-prompt");if(form)form.requestSubmit();});});
+}
 document.addEventListener("DOMContentLoaded",function(){
-  var nav=byId("mainNav"),toggle=byId("menuToggle");
-  toggle.addEventListener("click",function(){var open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));toggle.innerHTML=open?'<i class="fa-solid fa-xmark"></i>':'<i class="fa-solid fa-bars"></i>';});
-  nav.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){nav.classList.remove("open");toggle.setAttribute("aria-expanded","false");toggle.innerHTML='<i class="fa-solid fa-bars"></i>';});});
-  byId("languageSwitch").addEventListener("click",function(){setLanguage(document.documentElement.lang==="hi"?"en":"hi");});
-  byId("closeAnnouncement").addEventListener("click",function(){byId("announcementBar").remove();});
-  byId("currentYear").textContent=new Date().getFullYear();
-  var date=byId("bookingDate");if(date){var localDate=new Date();date.min=[localDate.getFullYear(),String(localDate.getMonth()+1).padStart(2,"0"),String(localDate.getDate()).padStart(2,"0")].join("-");}
-  document.querySelectorAll("[data-gallery-filter]").forEach(function(button){button.addEventListener("click",function(){setGalleryFilter(button.getAttribute("data-gallery-filter"));});});
-  document.querySelectorAll("[data-local-gallery][data-static-image]").forEach(function(item){item.addEventListener("click",function(){openLightbox(item.getAttribute("data-static-image"),"image/",item.getAttribute("data-static-caption")||"");});});
-  byId("assistantLauncher").addEventListener("click",function(){showAssistant(true);});
-  byId("assistantClose").addEventListener("click",function(){showAssistant(false);});
-  byId("assistantForm").addEventListener("submit",async function(event){
-    event.preventDefault();var input=byId("assistantInput"),message=input.value.trim();if(!message)return;
-    addMessage(message,"user");input.value="";
-    var send=byId("assistantSend");send.disabled=true;var typing=document.createElement("div");typing.className="assistant-typing";typing.textContent="Kishor AI is thinking...";byId("assistantMessages").appendChild(typing);typing.style.display="block";
-    var history=window.KTHChatHistory||[];history.push({role:"user",text:message});
-    try{
-      var reply=await window.KTHCloud.askGemini(message,history.slice(0,-1));
-      addMessage(reply,"bot");history.push({role:"model",text:reply});window.KTHChatHistory=history.slice(-10);
-    }catch(error){addMessage(error.message||"The assistant is unavailable right now. Please contact our team.","bot");}
-    finally{typing.remove();send.disabled=false;input.focus();}
-  });
-  document.querySelectorAll("[data-ai-prompt]").forEach(function(button){button.addEventListener("click",function(){showAssistant(true);byId("assistantInput").value=button.getAttribute("data-ai-prompt");byId("assistantForm").requestSubmit();});});
-  byId("galleryLightbox").addEventListener("click",function(event){if(event.target===byId("galleryLightbox"))closeLightbox();});
-  byId("lightboxClose").addEventListener("click",closeLightbox);
-  document.addEventListener("keydown",function(event){if(event.key==="Escape"){closeLightbox();showAssistant(false);}});
-  byId("publicBookingForm").addEventListener("submit",async function(event){
-    event.preventDefault();var form=event.currentTarget;if(!form.reportValidity())return;
-    var data={
-      name:byId("bookingName").value.trim(),phone:byId("bookingPhone").value.replace(/\D/g,""),
-      event:byId("bookingEvent").value,date:byId("bookingDate").value,
-      guests:byId("bookingGuests").value,venue:byId("bookingVenue").value.trim(),
-      budget:"",notes:byId("bookingNotes").value.trim()
-    };
-    var button=byId("bookingSubmit");button.disabled=true;button.classList.add("is-loading");button.querySelector("span").textContent="Sending enquiry...";
-    byId("bookingFormStatus").textContent="Please do not close this page while the request is being sent.";
-    try{
-      var reference=await window.KTHCloud.submitBooking(data);
-      byId("bookingFormStatus").textContent="Thank you! Your enquiry has been recorded. Reference: "+reference+". Our team can contact you to discuss the details.";
-      var waText="New Kishor Tent House enquiry\nReference: "+reference+"\nName: "+data.name+"\nPhone: "+data.phone+"\nEvent: "+data.event+"\nDate: "+data.date+"\nGuests: "+(data.guests||"Not specified")+"\nVenue: "+(data.venue||"Not specified")+"\nRequirements: "+(data.notes||"Not specified");
-      var whatsapp=window.open("https://wa.me/919892880155?text="+encodeURIComponent(waText),"_blank","noopener");
-      if(!whatsapp){var savedLink=document.createElement("a");savedLink.href="https://wa.me/919892880155?text="+encodeURIComponent(waText);savedLink.target="_blank";savedLink.rel="noopener noreferrer";savedLink.className="form-fallback-link";savedLink.textContent="Open WhatsApp to send your enquiry";byId("bookingFormStatus").appendChild(document.createTextNode(" "));byId("bookingFormStatus").appendChild(savedLink);}
-      form.reset();
-    }catch(error){
-      var statusNode=byId("bookingFormStatus");
-      statusNode.classList.add("error");
-      statusNode.textContent=(error.message||"The online enquiry service is unavailable.")+" You can still send your details directly:";
-      var fallbackText="New Kishor Tent House enquiry\nName: "+data.name+"\\nPhone: "+data.phone+"\\nEvent: "+data.event+"\\nDate: "+data.date+"\\nGuests: "+(data.guests||"Not specified")+"\\nVenue: "+(data.venue||"Not specified")+"\\nRequirements: "+(data.notes||"Not specified");
-      var fallbackLink=document.createElement("a");
-      fallbackLink.href="https://wa.me/919892880155?text="+encodeURIComponent(fallbackText);
-      fallbackLink.target="_blank";fallbackLink.rel="noopener noreferrer";fallbackLink.className="form-fallback-link";
-      fallbackLink.textContent="Open WhatsApp with this enquiry";
-      statusNode.appendChild(document.createTextNode(" "));statusNode.appendChild(fallbackLink);
-    }
-    finally{button.disabled=false;button.classList.remove("is-loading");button.querySelector("span").textContent=document.documentElement.lang==="hi"?"बुकिंग पूछताछ भेजें":"Send booking enquiry";}
-  });
-  byId("statusForm").addEventListener("submit",async function(event){
-    event.preventDefault();var button=byId("statusSubmit"),result=byId("statusResult");button.disabled=true;result.textContent="Checking...";
-    try{
-      var data=await window.KTHCloud.checkBooking(byId("statusReference").value.trim(),byId("statusPhone").value.replace(/\D/g,""));
-      if(!data){result.textContent="No matching request was found. Check your reference and registered mobile number, or contact our team.";return;}
-      var date=new Date(data.event_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
-      result.textContent="Reference "+data.public_reference+" · "+data.status+" · "+data.event_type+" · "+date+". This is an enquiry status, not final event confirmation.";
-    }catch(error){result.textContent=error.message||"Could not check the booking status. Please contact our team.";}
-    finally{button.disabled=false;}
-  });
-  var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add("in-view");observer.unobserve(entry.target);}});},{threshold:.12});
-  document.querySelectorAll(".service-card,.step-card,.about-copy,.about-visual,.section-heading").forEach(function(node){node.classList.add("reveal");observer.observe(node);});
-  window.addEventListener("scroll",function(){byId("backToTop").classList.toggle("visible",window.scrollY>700);},{passive:true});
-  byId("backToTop").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});
+var nav=byId("mainNav"),toggle=byId("menuToggle");if(toggle&&nav)toggle.addEventListener("click",function(){var open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));toggle.innerHTML=open?'<i class="fa-solid fa-xmark"></i>':'<i class="fa-solid fa-bars"></i>';});
+if(nav&&toggle)nav.querySelectorAll("a").forEach(function(link){link.addEventListener("click",function(){nav.classList.remove("open");toggle.setAttribute("aria-expanded","false");toggle.innerHTML='<i class="fa-solid fa-bars"></i>';});});
+if(byId("languageSwitch"))byId("languageSwitch").addEventListener("click",function(){setLanguage(document.documentElement.lang==="hi"?"en":"hi");});
+if(byId("closeAnnouncement"))byId("closeAnnouncement").addEventListener("click",function(){var bar=byId("announcementBar");if(bar)bar.remove();});
+if(byId("currentYear"))byId("currentYear").textContent=new Date().getFullYear();
+if(byId("backToTop")){window.addEventListener("scroll",function(){byId("backToTop").classList.toggle("visible",window.scrollY>600);},{passive:true});byId("backToTop").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});}
+setupBookingForm();setupStatusForm();setupGallery();setupAssistant();
+if(byId("galleryLightbox")){byId("galleryLightbox").addEventListener("click",function(event){if(event.target===byId("galleryLightbox"))closeLightbox();});if(byId("lightboxClose"))byId("lightboxClose").addEventListener("click",closeLightbox);}
+document.addEventListener("keydown",function(event){if(event.key==="Escape"){closeLightbox();showAssistant(false);}});
+if("IntersectionObserver" in window){var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add("in-view");observer.unobserve(entry.target);}});},{threshold:.1});document.querySelectorAll(".service-card,.step-card,.about-copy,.about-visual,.section-heading,.approach-copy,.home-gallery-grid a").forEach(function(node){node.classList.add("reveal");observer.observe(node);});}
 });
 })();
