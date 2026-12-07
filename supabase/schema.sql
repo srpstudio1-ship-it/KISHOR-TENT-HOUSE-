@@ -4,6 +4,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.admin_users(user_id uuid primary key references auth.users(id) on delete cascade,email text not null,role text not null check(role in('owner','admin')),created_at timestamptz not null default now());
 create or replace function public.is_kth_admin() returns boolean language sql stable security definer set search_path=public set row_security=off as $$ select exists(select 1 from public.admin_users where user_id=auth.uid() and role in('owner','admin')); $$;
 revoke all on function public.is_kth_admin() from public;
+-- Storage RLS evaluates this helper for published public media and admin storage operations.
 grant execute on function public.is_kth_admin() to anon,authenticated;
 create table if not exists public.bookings(id uuid primary key default gen_random_uuid(),public_reference text not null unique,full_name text not null check(length(full_name) between 2 and 120),phone text not null check(phone ~ '^[0-9]{10}$'),event_type text not null,event_date date not null,requirements text not null default '',status text not null default 'Waiting' check(status in('Waiting','Approved','Declined','Completed')),created_at timestamptz not null default now());
 create table if not exists public.media_assets(id uuid primary key default gen_random_uuid(),object_path text not null unique,media_type text not null,caption text not null default '',is_published boolean not null default true,uploaded_by uuid references auth.users(id) on delete set null,created_at timestamptz not null default now());
