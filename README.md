@@ -33,6 +33,6 @@ GitHub Pages is free for a public repository static site. Supabase Free has quot
 3. Add Supabase URL and anon/publishable key in `js/supabase-config.js` only. Never use a service-role key in browser code.
 4. Add Gemini secrets to Supabase Edge Function Secrets and deploy `supabase/functions/gemini-chat/index.ts` as `gemini-chat`.
 5. Test owner login, booking insert/status lookup, media upload/publish, module CRUD and Gemini before launch.
-6. Publish GitHub Pages from the release branch root after review/merge.
+6. In GitHub → Settings → Pages, select Deploy from a branch, choose `main` and `/ (root)`, then save. The public site is served from the main branch.
 
 Existing browser localStorage/IndexedDB data is not automatically migrated. An enquiry is not a confirmed booking until staff confirms scope, availability, price and terms.
