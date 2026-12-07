@@ -8,17 +8,17 @@ This repository includes `firebase.json` for Firebase Hosting. Firebase's Spark 
 
 GitHub Pages is not recommended as the final host for this commercial business site: GitHub says Pages is not intended or permitted as free hosting for websites primarily facilitating a business. Use Firebase Hosting for the public business website instead.
 
-## Deploy steps (requires the owner's Google account)
+## Deploy steps (Firebase project linked; deployment still requires the owner's Google account)
 
-1. Create a Firebase project at https://console.firebase.google.com/ using the Google account that will own the website.
-2. Install Node.js, then install the Firebase CLI: `npm install -g firebase-tools`.
-3. In a terminal, sign in: `firebase login`.
-4. In the repository folder, select your project: `firebase use --add`. Choose the project you created. This creates a local `.firebaserc` containing the project ID; do not invent or commit someone else's project ID.
-5. Deploy the static files from the repository root: `firebase deploy --only hosting`.
-6. Firebase will give a `https://PROJECT_ID.web.app` address and an alternative `firebaseapp.com` address. Open both and test Home, Gallery and Enquiry on desktop and phone.
-7. Replace the old GitHub Pages URLs in `sitemap.xml` and `robots.txt` with the new `web.app` URL. Commit and deploy those updates.
+The Firebase project already exists as `kishor-tent-house-7ce76`, and `.firebaserc` selects it for this repository. Confirm the project is on the no-cost Spark plan before deploying.
 
-The files are prepared, but no Firebase project has been created or deployed from this repository yet. A Firebase account/project and an authenticated deploy are required; I cannot claim the site is live on Google until that is completed.
+1. Install Node.js if needed, then install the Firebase CLI: `npm install -g firebase-tools`.
+2. From the repository root, sign in with the Google account that owns the Firebase project: `firebase login`.
+3. Deploy the configured static files: `firebase deploy --only hosting`.
+4. Firebase Hosting will serve the site at [https://kishor-tent-house-7ce76.web.app](https://kishor-tent-house-7ce76.web.app). Test Home, Gallery and Enquiry on desktop and phone.
+5. The canonical URLs, `robots.txt` and `sitemap.xml` already point to this Firebase domain. Submit the sitemap in Google Search Console after the site is deployed.
+
+The project and Hosting site are prepared, but the website has not yet been deployed. Do not claim it is live until the deploy command completes and the public pages are verified.
 
 ## Make the site appear in Google Search
 
