@@ -51,7 +51,7 @@ h1,h2{font-family:Cinzel,serif}h1{font-size:1.5rem;color:var(--gold2);margin:0 0
   <h1>Train Kishor AI</h1>
   <p class="muted">Add verified business information for Gemini to use when answering customer questions. This updates its reference knowledge; it does not fine-tune Google's model weights.</p>
   <div class="panel">
-    <form id="knowledgeForm" class="formgrid">
+    <form id="knowledgeForm" class="formgrid"><input id="knowledgeEditId" type="hidden" value="">
       <div class="field"><label for="knowledgeCategory">Category</label><select id="knowledgeCategory"><option>Business</option><option>Services</option><option>Pricing</option><option>Booking process</option><option>Policies</option><option>Frequently asked questions</option><option>Other</option></select></div>
       <div class="field"><label for="knowledgeTitle">Knowledge title</label><input id="knowledgeTitle" maxlength="160" required placeholder="e.g. Tent sizes available"></div>
       <div class="field span2"><label for="knowledgeContent">Verified answer / information</label><textarea id="knowledgeContent" maxlength="3000" required placeholder="Write the exact information the assistant should use. Do not add passwords or customer details."></textarea></div>

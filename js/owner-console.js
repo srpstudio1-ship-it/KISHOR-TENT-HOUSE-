@@ -134,6 +134,17 @@ var body=el("knowledgeBody");body.replaceChildren();
 (result.data||[]).forEach(function(item){
 var row=document.createElement("tr");cell(row,item.category);cell(row,item.title);cell(row,item.content);cell(row,item.is_published?"Published":"Draft");
 var td=document.createElement("td");
+td.appendChild(actionButton("Edit","secondary",function(){
+el("knowledgeEditId").value=item.id;
+el("knowledgeCategory").value=item.category;
+el("knowledgeTitle").value=item.title;
+el("knowledgeContent").value=item.content;
+el("knowledgePublished").checked=item.is_published;
+el("saveKnowledgeButton").textContent="Update AI knowledge";
+message("knowledgeStatus","Editing: "+item.title);
+el("knowledgeForm").scrollIntoView({behavior:"smooth",block:"center"});
+}));
+td.appendChild(document.createTextNode(" "));
 td.appendChild(actionButton(item.is_published?"Unpublish":"Publish","secondary",async function(){
 var update=await client.from("business_knowledge").update({is_published:!item.is_published,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",item.id);
 if(update.error){message("knowledgeStatus",update.error.message,true);return;}
@@ -154,11 +165,14 @@ async function saveKnowledge(event){
 event.preventDefault();
 var payload={category:el("knowledgeCategory").value,title:el("knowledgeTitle").value.trim(),content:el("knowledgeContent").value.trim(),is_published:el("knowledgePublished").checked,updated_by:user.id,updated_at:new Date().toISOString()};
 if(!payload.title||!payload.content){message("knowledgeStatus","Add a title and verified information.",true);return;}
-var result=await client.from("business_knowledge").insert(payload);
+var editId=el("knowledgeEditId").value;
+var result=editId
+? await client.from("business_knowledge").update(payload).eq("id",editId)
+: await client.from("business_knowledge").insert(payload);
 if(result.error){message("knowledgeStatus",result.error.message,true);return;}
-await log("AI_KNOWLEDGE_CREATED",payload.category+": "+payload.title);
-el("knowledgeForm").reset();el("knowledgePublished").checked=true;
-message("knowledgeStatus","Saved. New conversations can now use this knowledge.");await knowledge();
+await log(editId?"AI_KNOWLEDGE_UPDATED":"AI_KNOWLEDGE_CREATED",payload.category+": "+payload.title);
+el("knowledgeForm").reset();el("knowledgeEditId").value="";el("knowledgePublished").checked=true;el("saveKnowledgeButton").textContent="Save AI knowledge";
+message("knowledgeStatus",editId?"Knowledge updated. New conversations will use this version.":"Saved. New conversations can now use this knowledge.");await knowledge();
 }
 function switchPage(name){document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active");});document.querySelectorAll(".navbtn[data-view]").forEach(function(b){b.classList.toggle("active",b.dataset.view===name);});var p=el(name+"-view");if(p)p.classList.add("active");}
 async function signOut(){await log("OWNER_SIGN_OUT","Owner signed out");await client.auth.signOut();user=null;role=null;showLogin("You have signed out.");}

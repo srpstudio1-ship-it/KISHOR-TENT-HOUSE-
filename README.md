@@ -16,7 +16,7 @@ The owner portal is at owner-console.html. It uses Supabase Auth and database/St
 6. Set the following Edge Function secrets in Supabase Dashboard → Edge Functions → Secrets:
    - GEMINI_API_KEY = key created in Google AI Studio
    - GEMINI_MODEL = gemini-3.8-flash (optional; this is the default)
-   - AI_RATE_LIMIT_SALT = a long random secret string (recommended)
+   - AI_RATE_LIMIT_SALT = a random secret string of at least 32 characters (required)
    Supabase provides SUPABASE_URL and its secret/service-role key to Edge Functions; those values must not be copied into browser files.
 7. Deploy supabase/functions/gemini-chat/index.ts as the function named gemini-chat. The repo includes supabase/config.toml with verify_jwt=false for this public endpoint; the function includes request validation and per-IP hourly quotas.
 8. Deploy the site from the reviewed branch to GitHub Pages after Supabase is configured and tested.
@@ -25,7 +25,7 @@ The owner portal is at owner-console.html. It uses Supabase Auth and database/St
 
 The assistant uses Google's Gemini Interactions API with gemini-3.8-flash by default. The Google API key remains inside Supabase Edge Function secrets and never appears in HTML or browser JavaScript.
 
-This is not fine-tuning Google's foundation model. The owner portal includes **Train Kishor AI**, where the owner maintains verified business facts in public.business_knowledge. At the start of each conversation turn, the Edge Function retrieves published entries and supplies them as reference context to Gemini. New conversations use the latest published information.
+This is not fine-tuning Google's foundation model. The owner portal includes **Train Kishor AI**, where the owner can add, edit, publish, unpublish and delete verified business facts in public.business_knowledge. At the start of each conversation turn, the Edge Function retrieves published entries and supplies them as reference context to Gemini. New conversations use the latest published information.
 
 Add accurate facts such as confirmed service options, package inclusions, pricing rules, travel areas, policies, frequently asked questions and contact procedures. Do not add passwords, customer names, customer booking records, bank details or other private information. Gemini is explicitly instructed not to invent prices, event availability or booking confirmations.
 
