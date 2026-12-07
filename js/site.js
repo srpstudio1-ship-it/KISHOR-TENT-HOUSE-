@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded",function(){
       var statusNode=byId("bookingFormStatus");
       statusNode.classList.add("error");
       statusNode.textContent=(error.message||"The online enquiry service is unavailable.")+" You can still send your details directly:";
-      var fallbackText="New Kishor Tent House enquiry\\nName: "+data.name+"\\nPhone: "+data.phone+"\\nEvent: "+data.event+"\\nDate: "+data.date+"\\nGuests: "+(data.guests||"Not specified")+"\\nVenue: "+(data.venue||"Not specified")+"\\nRequirements: "+(data.notes||"Not specified");
+      var fallbackText="New Kishor Tent House enquiry\nName: "+data.name+"\\nPhone: "+data.phone+"\\nEvent: "+data.event+"\\nDate: "+data.date+"\\nGuests: "+(data.guests||"Not specified")+"\\nVenue: "+(data.venue||"Not specified")+"\\nRequirements: "+(data.notes||"Not specified");
       var fallbackLink=document.createElement("a");
       fallbackLink.href="https://wa.me/919892880155?text="+encodeURIComponent(fallbackText);
       fallbackLink.target="_blank";fallbackLink.rel="noopener noreferrer";fallbackLink.className="form-fallback-link";
@@ -115,3 +115,4 @@ document.addEventListener("DOMContentLoaded",function(){
   window.addEventListener("scroll",function(){byId("backToTop").classList.toggle("visible",window.scrollY>700);},{passive:true});
   byId("backToTop").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});
 });
+})();
