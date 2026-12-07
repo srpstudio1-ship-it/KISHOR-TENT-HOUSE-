@@ -14,7 +14,7 @@ async function authorize(account){
 user=account;var check=await client.from("admin_users").select("role").eq("user_id",account.id).maybeSingle();
 if(check.error||!check.data||["owner","admin"].indexOf(check.data.role)<0){await client.auth.signOut();user=null;role=null;showLogin("This account has not been granted owner/admin access.");return;}
 role=check.data.role;showApp();await log("OWNER_SIGN_IN","Owner session authenticated");
-await Promise.all([dashboard(),bookings(),mediaList(),records(),activity()]);
+await Promise.all([dashboard(),bookings(),mediaList(),records(),knowledge(),activity()]);
 }
 async function dashboard(){
 var b=await client.from("bookings").select("id",{count:"exact",head:true});
@@ -121,11 +121,44 @@ var body=el("activityBody");body.replaceChildren();
 }
 async function backup(){
 message("backupStatus","Preparing backup...");
-var namesToExport=["bookings","business_records","media_assets"],data={exported_at:new Date().toISOString(),exported_by:user.email};
+var namesToExport=["bookings","business_records","media_assets","business_knowledge"],data={exported_at:new Date().toISOString(),exported_by:user.email};
 for(var i=0;i<namesToExport.length;i++){var result=await client.from(namesToExport[i]).select("*");if(result.error){message("backupStatus",result.error.message,true);return;}data[namesToExport[i]]=result.data||[];}
 var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
 link.href=url;link.download="kishor-tent-house-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
 message("backupStatus","Backup JSON downloaded. Media binaries remain in cloud Storage.");await log("BACKUP_EXPORTED","JSON backup downloaded");
+}
+async function knowledge(){
+var result=await client.from("business_knowledge").select("*").order("category",{ascending:true}).order("title",{ascending:true});
+if(result.error){message("knowledgeStatus",result.error.message,true);return;}
+var body=el("knowledgeBody");body.replaceChildren();
+(result.data||[]).forEach(function(item){
+var row=document.createElement("tr");cell(row,item.category);cell(row,item.title);cell(row,item.content);cell(row,item.is_published?"Published":"Draft");
+var td=document.createElement("td");
+td.appendChild(actionButton(item.is_published?"Unpublish":"Publish","secondary",async function(){
+var update=await client.from("business_knowledge").update({is_published:!item.is_published,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",item.id);
+if(update.error){message("knowledgeStatus",update.error.message,true);return;}
+await log("AI_KNOWLEDGE_VISIBILITY_CHANGED",item.title);await knowledge();
+}));
+td.appendChild(document.createTextNode(" "));
+td.appendChild(actionButton("Delete","danger",async function(){
+if(!confirm("Delete this AI knowledge entry?"))return;
+var deleted=await client.from("business_knowledge").delete().eq("id",item.id);
+if(deleted.error){message("knowledgeStatus",deleted.error.message,true);return;}
+await log("AI_KNOWLEDGE_DELETED",item.title);await knowledge();
+}));
+row.appendChild(td);body.appendChild(row);
+});
+message("knowledgeStatus",(result.data||[]).length+" knowledge item(s).");
+}
+async function saveKnowledge(event){
+event.preventDefault();
+var payload={category:el("knowledgeCategory").value,title:el("knowledgeTitle").value.trim(),content:el("knowledgeContent").value.trim(),is_published:el("knowledgePublished").checked,updated_by:user.id,updated_at:new Date().toISOString()};
+if(!payload.title||!payload.content){message("knowledgeStatus","Add a title and verified information.",true);return;}
+var result=await client.from("business_knowledge").insert(payload);
+if(result.error){message("knowledgeStatus",result.error.message,true);return;}
+await log("AI_KNOWLEDGE_CREATED",payload.category+": "+payload.title);
+el("knowledgeForm").reset();el("knowledgePublished").checked=true;
+message("knowledgeStatus","Saved. New conversations can now use this knowledge.");await knowledge();
 }
 function switchPage(name){document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active");});document.querySelectorAll(".navbtn[data-view]").forEach(function(b){b.classList.toggle("active",b.dataset.view===name);});var p=el(name+"-view");if(p)p.classList.add("active");}
 async function signOut(){await log("OWNER_SIGN_OUT","Owner signed out");await client.auth.signOut();user=null;role=null;showLogin("You have signed out.");}
@@ -138,7 +171,7 @@ var result=await client.auth.signInWithPassword({email:el("email").value.trim(),
 button.disabled=false;button.textContent="Sign in securely";
 if(result.error){message("loginError",result.error.message,true);return;}await authorize(result.data.user);
 });
-el("logoutButton").addEventListener("click",signOut);el("refreshBookings").addEventListener("click",bookings);el("uploadButton").addEventListener("click",uploadMedia);el("recordForm").addEventListener("submit",saveRecord);el("recordFilter").addEventListener("change",records);el("refreshActivity").addEventListener("click",activity);el("exportButton").addEventListener("click",backup);
+el("logoutButton").addEventListener("click",signOut);el("knowledgeForm").addEventListener("submit",saveKnowledge);el("refreshBookings").addEventListener("click",bookings);el("uploadButton").addEventListener("click",uploadMedia);el("recordForm").addEventListener("submit",saveRecord);el("recordFilter").addEventListener("change",records);el("refreshActivity").addEventListener("click",activity);el("exportButton").addEventListener("click",backup);
 var cfg=window.KTH_SUPABASE_CONFIG||{};
 if(!window.supabase||!cfg.url||!cfg.anonKey){el("setupNotice").classList.remove("hidden");text("setupNotice","Setup required: add the Supabase project URL and anon/publishable key in js/supabase-config.js, run supabase/schema.sql in SQL Editor, and assign an owner role.");el("loginButton").disabled=true;return;}
 client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});

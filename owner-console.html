@@ -27,7 +27,7 @@ h1,h2{font-family:Cinzel,serif}h1{font-size:1.5rem;color:var(--gold2);margin:0 0
 <form id="loginForm"><div class="field"><label for="email">Owner email</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" id="loginButton" type="submit">Sign in securely</button></form>
 <p id="loginError" class="error" aria-live="polite"></p><p class="muted">Public registration is disabled. An owner/admin account must be provisioned first.</p></section>
 <section id="appView" class="app hidden"><aside class="sidebar">
-<button class="navbtn active" data-view="overview">Overview</button><button class="navbtn" data-view="bookings">Bookings</button><button class="navbtn" data-view="gallery">Photo & video gallery</button><button class="navbtn" data-view="records">20 business tools</button><button class="navbtn" data-view="activity">Security activity</button><button class="navbtn" data-view="backup">Backup & export</button><button class="navbtn" id="logoutButton">Sign out</button></aside>
+<button class="navbtn active" data-view="overview">Overview</button><button class="navbtn" data-view="bookings">Bookings</button><button class="navbtn" data-view="gallery">Photo & video gallery</button><button class="navbtn" data-view="records">20 business tools</button><button class="navbtn" data-view="knowledge">AI knowledge base</button><button class="navbtn" data-view="activity">Security activity</button><button class="navbtn" data-view="backup">Backup & export</button><button class="navbtn" id="logoutButton">Sign out</button></aside>
 <div class="content">
 <section id="overview-view" class="page active"><div class="row"><div><h1>Owner Dashboard</h1><p class="muted" id="welcomeText">Khamma Ghani.</p></div><span class="badge" id="roleBadge">OWNER</span></div>
 <div class="cards"><div class="metric"><strong id="bookingCount">—</strong><span>Booking requests</span></div><div class="metric"><strong id="mediaCount">—</strong><span>Published media items</span></div><div class="metric"><strong id="recordCount">—</strong><span>Business records</span></div></div>
@@ -47,6 +47,21 @@ h1,h2{font-family:Cinzel,serif}h1{font-size:1.5rem;color:var(--gold2);margin:0 0
 <div class="field span2"><label for="recordDetails">Details (plain text or JSON)</label><textarea id="recordDetails" placeholder="Add quantities, client details, notes or structured JSON"></textarea></div><div class="span2"><button class="btn" type="submit">Save cloud record</button></div></form>
 <div id="recordsStatus" class="status"></div><div class="row"><h2>Saved records</h2><select id="recordFilter" style="max-width:280px"><option value="">All 20 categories</option></select></div>
 <div class="tablewrap"><table><thead><tr><th>Category</th><th>Title</th><th>Amount</th><th>Date</th><th>Status</th><th>Details</th><th>Action</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div></section>
+<section id="knowledge-view" class="page">
+  <h1>Train Kishor AI</h1>
+  <p class="muted">Add verified business information for Gemini to use when answering customer questions. This updates its reference knowledge; it does not fine-tune Google's model weights.</p>
+  <div class="panel">
+    <form id="knowledgeForm" class="formgrid">
+      <div class="field"><label for="knowledgeCategory">Category</label><select id="knowledgeCategory"><option>Business</option><option>Services</option><option>Pricing</option><option>Booking process</option><option>Policies</option><option>Frequently asked questions</option><option>Other</option></select></div>
+      <div class="field"><label for="knowledgeTitle">Knowledge title</label><input id="knowledgeTitle" maxlength="160" required placeholder="e.g. Tent sizes available"></div>
+      <div class="field span2"><label for="knowledgeContent">Verified answer / information</label><textarea id="knowledgeContent" maxlength="3000" required placeholder="Write the exact information the assistant should use. Do not add passwords or customer details."></textarea></div>
+      <label class="consent-check span2"><input id="knowledgePublished" type="checkbox" checked><span>Make this information available to the public AI assistant</span></label>
+      <div class="span2"><button class="btn" type="submit" id="saveKnowledgeButton">Save AI knowledge</button></div>
+    </form>
+    <div id="knowledgeStatus" class="status" role="status"></div>
+    <div class="tablewrap"><table><thead><tr><th>Category</th><th>Title</th><th>Knowledge content</th><th>Published</th><th>Action</th></tr></thead><tbody id="knowledgeBody"></tbody></table></div>
+  </div>
+</section>
 <section id="activity-view" class="page"><h1>Security Activity</h1><p class="muted">Recent owner actions recorded in the database.</p><div class="panel"><button class="btn secondary" id="refreshActivity">Refresh</button><div class="tablewrap"><table><thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead><tbody id="activityBody"></tbody></table></div></div></section>
 <section id="backup-view" class="page"><h1>Backup & Export</h1><div class="panel"><p class="muted">Export bookings, business records and gallery metadata as JSON. Media files remain in cloud Storage.</p><button class="btn" id="exportButton">Download backup JSON</button><div id="backupStatus" class="status"></div></div></section>
 </div></section></main>
