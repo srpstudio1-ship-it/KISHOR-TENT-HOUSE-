@@ -198,7 +198,7 @@
             margin-bottom: 15px;
         }
 
-        .proprietor-tag {
+        .proprietor-tag { cursor: default;
             background: rgba(0, 0, 0, 0.6);
             display: inline-block;
             padding: 6px 20px;
@@ -706,7 +706,7 @@
         <div class="brand-header">
             <h1 class="gold-text" id="brand-title">KISHOR TENT HOUSE</h1>
             <h2 id="brand-sub">Complete Solution For All Royal Events & Weddings</h2>
-            <div class="proprietor-tag" onclick="window.location.href='owner-console.html'" title="Owner access">
+            <div class="proprietor-tag">
                 Proprietor: Bhavesh Purohit
             </div><br>
             <a href="#booking" class="btn-gold">Book Event Now</a>
@@ -789,7 +789,7 @@
 
 
 
-        <!-- Booking Section with SMS/Mobile OTP Verification -->
+        <!-- Online booking request form -->
         <section id="booking">
             <div class="section-header">
                 <h2 class="section-title">Online Booking Engine</h2>
@@ -1015,7 +1015,7 @@
 
         function revealAdminConsole() { window.location.href = "owner-console.html"; }
         function hideAdminConsole() { return; }
-        function unlockAdmin() { alert("Owner access has moved to the protected portal."); }
+        function unlockAdmin() { return; }
         function lockAdmin() { window.location.href = "owner-console.html"; }
 
         function switchAdminTab(tabId, btn) {

@@ -40,7 +40,6 @@ message("bookingStatus",(result.data||[]).length+" booking(s) loaded.");
 }
 function mediaCard(asset){
 var card=document.createElement("div");card.className="media-card";
-var signed=client.storage.from("public-gallery").createSignedUrl(asset.object_path,3600);
 var preview;
 if((asset.media_type||"").indexOf("video/")===0){preview=document.createElement("video");preview.controls=true;preview.preload="metadata";}
 else{preview=document.createElement("img");preview.alt=asset.caption||"Event media";}
