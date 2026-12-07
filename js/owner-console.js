@@ -1,76 +1,135 @@
 (function(){
 "use strict";
-var client=null,user=null,role=null;
-var names={gst_invoice:"GST invoice builder",bookings:"Booking manager",inventory:"Godown stock / inventory",payment_ledger:"Payment ledger",debt_reminders:"Payment reminders",gallery:"Photo & video gallery",rate_cards:"Price / rate cards",expenses:"Vendor expenses",calendar:"Event calendar / date locks",quotations:"Quotation generator",staff:"Staff allocator",services:"Service manager",transport:"Transport dispatcher",reviews:"Feedback / reviews",discounts:"Discount calculator",deal_banner:"Deal banner",ai_assistant:"AI assistant settings",access_roles:"Access roles",data_backup:"Data backup",security_logs:"Security logs"};
+var client=null,user=null,role=null,allRecords=[];
+var groups=[
+{name:"CLIENTS & EVENT OPERATIONS",items:[
+["client_crm","Client & lead CRM","Customer contacts, lead source, preferences and follow-up notes."],
+["event_calendar","Event calendar","Record event dates, venues and planning milestones."],
+["date_blocks","Date availability blocks","Track dates that need a manual availability check."],
+["event_checklists","Event checklists","Save setup checklists and completion status."],
+["event_tasks","Event tasks & reminders","Record task owners, due dates and follow-up actions."],
+["client_preferences","Client preferences","Store non-sensitive setup and decoration preferences."],
+["guest_planner","Guest count planner","Track guest estimates and seating requirements."],
+["venue_surveys","Venue survey notes","Store measurements, site notes and access details."],
+["event_timelines","Event timelines","Record event schedules and key times."],
+["booking_notes","Booking preparation notes","Store planning notes linked to an event reference."]
+]},
+{name:"QUOTATIONS, BILLING & FINANCE",items:[
+["quote_register","Quotation register","Save quotation details and revision notes."],
+["quote_items","Quotation line items","Record service line items, quantities and unit values."],
+["invoice_register","GST invoice records","Store invoice references and taxable amounts."],
+["payment_ledger","Payment ledger","Track total values, received amounts and payment notes."],
+["advance_register","Advance payment register","Record advance amounts and expected payment dates."],
+["outstanding_dues","Outstanding dues","Track pending amounts and follow-up status."],
+["receipt_register","Receipt register","Save receipt numbers, dates and amounts."],
+["expense_register","Business expense register","Record operational expenses and categories."],
+["vendor_bills","Vendor bills","Track supplier bills and due dates."],
+["discount_records","Discount approvals","Record discount requests, approvals and notes."]
+]},
+{name:"STOCK, EQUIPMENT & RENTALS",items:[
+["inventory_catalog","Inventory catalogue","Record equipment names, quantities and condition."],
+["stock_inward","Stock inward register","Record items received into the store."],
+["stock_outward","Stock outward register","Record equipment issued for events."],
+["event_allocations","Event stock allocation","Record which equipment is assigned to an event."],
+["returns_damage","Returns & damage register","Track returned items, damage and missing stock."],
+["stock_valuation","Stock valuation records","Record quantity, unit value and valuation dates."],
+["furniture_stock","Furniture inventory","Track chairs, tables, sofas and furniture."],
+["tent_stock","Tent & canopy inventory","Track tents, canopies, ropes and structural items."],
+["decor_stock","Décor & floral inventory","Track stage décor, fabrics and reusable decoration."],
+["lighting_stock","Lighting & sound inventory","Track lighting, audio and electrical equipment."]
+]},
+{name:"VENDORS, STAFF & LOGISTICS",items:[
+["vendor_directory","Vendor directory","Store supplier contacts and service notes."],
+["vendor_quotes","Vendor quotations","Record supplier quotations and comparison notes."],
+["purchase_orders","Purchase orders","Track purchase order references and delivery status."],
+["vendor_payments","Vendor payments","Record supplier payment amounts and due status."],
+["staff_directory","Staff directory","Store staff roles and non-sensitive work details."],
+["staff_attendance","Staff attendance","Record attendance dates and working notes."],
+["staff_assignments","Staff assignments","Allocate staff to an event and duty."],
+["payroll_estimates","Payroll estimates","Record wage estimates and payment notes."],
+["vehicle_register","Vehicle & transport register","Track vehicles, capacity and basic records."],
+["driver_schedule","Driver & transport schedule","Record driver assignments, routes and trip times."]
+]},
+{name:"SERVICES, CUSTOMER EXPERIENCE & DIGITAL",items:[
+["service_catalog","Service catalogue","Record service descriptions and active/inactive status."],
+["rate_cards","Rate cards & package notes","Store current rates and package inclusions once verified."],
+["promotion_register","Promotions & offer records","Record approved offers and their validity dates."],
+["feedback_register","Customer feedback","Store review and feedback records with permission."],
+["contract_register","Event contracts & documents","Record document references and signed-status notes."],
+["faq_library","Customer FAQ library","Maintain frequently asked customer questions."],
+["media_notes","Gallery captions & media notes","Organize captions and content publication notes."],
+["ai_training_notes","AI knowledge planning notes","Prepare verified information before publishing it to the AI knowledge base."],
+["maintenance_log","Equipment maintenance log","Record maintenance jobs, costs and completion."],
+["team_operations","Team operations & handover notes","Record internal coordination and shift handovers."]
+]}
+];
+var names={};groups.forEach(function(group){group.items.forEach(function(item){names[item[0]]=item[1];});});
 function el(id){return document.getElementById(id);}
-function text(id,value){var n=el(id);if(n)n.textContent=value==null?"":String(value);}
-function message(id,value,error){var n=el(id);if(n){n.textContent=value||"";n.style.color=error?"#ff9f9f":"#f5df8b";}}
-function cell(row,value){var n=document.createElement("td");n.textContent=value==null?"":String(value);row.appendChild(n);return n;}
-function actionButton(label,kind,fn){var b=document.createElement("button");b.type="button";b.className="btn small "+kind;b.textContent=label;b.addEventListener("click",fn);return b;}
-async function log(action,details){if(!client||!user)return;await client.from("admin_audit_logs").insert({action:action,details:details||"",actor_id:user.id});}
+function text(id,value){var node=el(id);if(node)node.textContent=value==null?"":String(value);}
+function message(id,value,error){var node=el(id);if(node){node.textContent=value||"";node.style.color=error?"#f5a097":"#cfad79";}}
+function cell(row,value){var node=document.createElement("td");node.textContent=value==null?"":String(value);row.appendChild(node);return node;}
+function actionButton(label,kind,fn){var button=document.createElement("button");button.type="button";button.className="btn small "+kind;button.textContent=label;button.addEventListener("click",fn);return button;}
+function inr(value){return "₹"+(Number(value)||0).toLocaleString("en-IN",{maximumFractionDigits:2});}
+function downloadJson(filename,data){var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+async function log(action,details){if(!client||!user)return;var result=await client.from("admin_audit_logs").insert({action:action,details:details||"",actor_id:user.id});if(result.error)console.warn("Audit write failed",result.error.message);}
 function showApp(){el("loginView").classList.add("hidden");el("appView").classList.remove("hidden");text("welcomeText","Signed in as "+user.email);text("roleBadge",String(role).toUpperCase());}
-function showLogin(msg){el("appView").classList.add("hidden");el("loginView").classList.remove("hidden");if(msg)message("loginError",msg,true);}
+function showLogin(info){el("appView").classList.add("hidden");el("loginView").classList.remove("hidden");if(info)message("loginError",info,true);}
 async function authorize(account){
-user=account;var check=await client.from("admin_users").select("role").eq("user_id",account.id).maybeSingle();
+user=account;
+var check=await client.from("admin_users").select("role").eq("user_id",account.id).maybeSingle();
 if(check.error||!check.data||["owner","admin"].indexOf(check.data.role)<0){await client.auth.signOut();user=null;role=null;showLogin("This account has not been granted owner/admin access.");return;}
 role=check.data.role;showApp();await log("OWNER_SIGN_IN","Owner session authenticated");
 await Promise.all([dashboard(),bookings(),mediaList(),records(),knowledge(),activity()]);
 }
 async function dashboard(){
-var b=await client.from("bookings").select("id",{count:"exact",head:true});
-var m=await client.from("media_assets").select("id",{count:"exact",head:true}).eq("is_published",true);
-var r=await client.from("business_records").select("id",{count:"exact",head:true});
+var [b,m,r]=await Promise.all([
+client.from("bookings").select("id",{count:"exact",head:true}),
+client.from("media_assets").select("id",{count:"exact",head:true}).eq("is_published",true),
+client.from("business_records").select("id",{count:"exact",head:true})
+]);
 text("bookingCount",b.error?"—":b.count||0);text("mediaCount",m.error?"—":m.count||0);text("recordCount",r.error?"—":r.count||0);
+text("overviewStatus","Last refreshed: "+new Date().toLocaleString("en-IN"));
+}
+function switchPage(name){
+document.querySelectorAll(".page").forEach(function(page){page.classList.toggle("active",page.id===name+"-view");});
+document.querySelectorAll(".navbtn[data-view]").forEach(function(button){button.classList.toggle("active",button.dataset.view===name);});
+if(name==="tools")renderFeatureGrid();
 }
 async function bookings(){
-message("bookingStatus","Loading bookings...");
-var result=await client.from("bookings").select("*").order("created_at",{ascending:false}).limit(250);
+message("bookingStatus","Loading enquiries...");
+var result=await client.from("bookings").select("*").order("created_at",{ascending:false}).limit(300);
 if(result.error){message("bookingStatus",result.error.message,true);return;}
 var body=el("bookingsBody");body.replaceChildren();
 (result.data||[]).forEach(function(item){
 var row=document.createElement("tr");cell(row,item.public_reference);cell(row,item.full_name);cell(row,item.phone);cell(row,item.event_type);cell(row,item.event_date);cell(row,item.requirements);cell(row,item.status);
 var td=document.createElement("td"),select=document.createElement("select");
-["Waiting","Approved","Declined","Completed"].forEach(function(s){var opt=document.createElement("option");opt.value=s;opt.textContent=s;opt.selected=s===item.status;select.appendChild(opt);});
-select.addEventListener("change",async function(){var res=await client.from("bookings").update({status:select.value}).eq("id",item.id);if(res.error){message("bookingStatus",res.error.message,true);return;}await log("BOOKING_STATUS_CHANGED",item.public_reference+" -> "+select.value);message("bookingStatus","Booking status updated.");});
+["Waiting","Approved","Declined","Completed"].forEach(function(status){var option=document.createElement("option");option.value=status;option.textContent=status;option.selected=status===item.status;select.appendChild(option);});
+select.addEventListener("change",async function(){select.disabled=true;var update=await client.from("bookings").update({status:select.value}).eq("id",item.id);select.disabled=false;if(update.error){message("bookingStatus",update.error.message,true);return;}await log("BOOKING_STATUS_CHANGED",item.public_reference+" → "+select.value);message("bookingStatus","Booking status saved.");});
 td.appendChild(select);td.appendChild(document.createTextNode(" "));
-td.appendChild(actionButton("Delete","danger",async function(){if(!confirm("Permanently delete this booking?"))return;var del=await client.from("bookings").delete().eq("id",item.id);if(del.error){message("bookingStatus",del.error.message,true);return;}await log("BOOKING_DELETED",item.public_reference);await bookings();await dashboard();}));
+td.appendChild(actionButton("Delete","danger",async function(){if(!confirm("Permanently delete this enquiry?"))return;var del=await client.from("bookings").delete().eq("id",item.id);if(del.error){message("bookingStatus",del.error.message,true);return;}await log("BOOKING_DELETED",item.public_reference);await bookings();await dashboard();}));
 row.appendChild(td);body.appendChild(row);
 });
-message("bookingStatus",(result.data||[]).length+" booking(s) loaded.");
+message("bookingStatus",(result.data||[]).length+" enquiry record(s) loaded.");
 }
 function mediaCard(asset){
-var card=document.createElement("div");card.className="media-card";
-var preview;
+var card=document.createElement("div");card.className="media-card";var preview;
 if((asset.media_type||"").indexOf("video/")===0){preview=document.createElement("video");preview.controls=true;preview.preload="metadata";}
 else{preview=document.createElement("img");preview.alt=asset.caption||"Event media";}
-preview.dataset.path=asset.object_path;card.appendChild(preview);
-var meta=document.createElement("div");meta.className="media-meta";
+card.appendChild(preview);var meta=document.createElement("div");meta.className="media-meta";
 var caption=document.createElement("p");caption.textContent=asset.caption||"No caption";meta.appendChild(caption);
 var visibility=document.createElement("p");visibility.textContent=asset.is_published?"Published":"Hidden";meta.appendChild(visibility);
-meta.appendChild(actionButton(asset.is_published?"Unpublish":"Publish","secondary",async function(){
-var res=await client.from("media_assets").update({is_published:!asset.is_published}).eq("id",asset.id);
-if(res.error){message("uploadStatus",res.error.message,true);return;}
-await log("MEDIA_VISIBILITY_CHANGED",asset.object_path);await mediaList();await dashboard();
-}));
+meta.appendChild(actionButton(asset.is_published?"Unpublish":"Publish","secondary",async function(){var res=await client.from("media_assets").update({is_published:!asset.is_published}).eq("id",asset.id);if(res.error){message("uploadStatus",res.error.message,true);return;}await log("MEDIA_VISIBILITY_CHANGED",asset.object_path);await mediaList();await dashboard();}));
 meta.appendChild(document.createTextNode(" "));
-meta.appendChild(actionButton("Delete","danger",async function(){
-if(!confirm("Delete this media item from the website and cloud storage?"))return;
-var file=await client.storage.from("public-gallery").remove([asset.object_path]);
-if(file.error){message("uploadStatus",file.error.message,true);return;}
-var row=await client.from("media_assets").delete().eq("id",asset.id);
-if(row.error){message("uploadStatus",row.error.message,true);return;}
-await log("MEDIA_DELETED",asset.object_path);await mediaList();await dashboard();
-}));
-card.appendChild(meta);
-client.storage.from("public-gallery").createSignedUrl(asset.object_path,3600).then(function(res){if(!res.error)preview.src=res.data.signedUrl;});
-return card;
+meta.appendChild(actionButton("Delete","danger",async function(){if(!confirm("Delete this media item and its cloud object?"))return;var file=await client.storage.from("public-gallery").remove([asset.object_path]);if(file.error){message("uploadStatus",file.error.message,true);return;}var row=await client.from("media_assets").delete().eq("id",asset.id);if(row.error){message("uploadStatus",row.error.message,true);return;}await log("MEDIA_DELETED",asset.object_path);await mediaList();await dashboard();}));
+card.appendChild(meta);client.storage.from("public-gallery").createSignedUrl(asset.object_path,3600).then(function(res){if(!res.error)preview.src=res.data.signedUrl;});return card;
 }
 async function mediaList(){
-var result=await client.from("media_assets").select("*").order("created_at",{ascending:false}).limit(250);
+var result=await client.from("media_assets").select("*").order("created_at",{ascending:false}).limit(300);
 if(result.error){message("uploadStatus",result.error.message,true);return;}
 var grid=el("mediaGrid");grid.replaceChildren();
 (result.data||[]).forEach(function(asset){grid.appendChild(mediaCard(asset));});
 if(!result.data||!result.data.length)grid.textContent="No media uploaded yet.";
+message("uploadStatus",(result.data||[]).length+" media record(s).");
 }
 async function uploadMedia(){
 var input=el("mediaFiles"),files=Array.prototype.slice.call(input.files||[]),caption=el("mediaCaption").value.trim();
@@ -79,7 +138,7 @@ var button=el("uploadButton"),done=0;button.disabled=true;
 try{
 for(var i=0;i<files.length;i++){
 var file=files[i];
-if(file.size>100*1024*1024)throw new Error(file.name+" exceeds the 100 MB per-file limit.");
+if(file.size>50*1024*1024)throw new Error(file.name+" exceeds the 50 MB free-plan per-file upload limit.");
 if(!/^image\/(jpeg|png|webp|gif)$|^video\/(mp4|webm|quicktime)$/.test(file.type))throw new Error(file.name+" is not an allowed image/video format.");
 var safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path="gallery/"+user.id+"/"+Date.now()+"-"+i+"-"+safe;
 message("uploadStatus","Uploading "+(i+1)+" of "+files.length+": "+file.name);
@@ -93,101 +152,120 @@ input.value="";el("mediaCaption").value="";message("uploadStatus",done+" file(s)
 }catch(error){message("uploadStatus","Upload stopped after "+done+" file(s): "+(error.message||"Unknown error"),true);await mediaList();}
 finally{button.disabled=false;}
 }
-function fillFilters(){var select=el("recordFilter");Object.keys(names).forEach(function(key){var option=document.createElement("option");option.value=key;option.textContent=names[key];select.appendChild(option);});}
+function fillFilters(){
+var category=el("recordCategory"),filter=el("recordFilter");category.replaceChildren();filter.replaceChildren();
+var first=document.createElement("option");first.value="";first.textContent="Choose tool category";category.appendChild(first);
+var all=document.createElement("option");all.value="";all.textContent="All tool categories";filter.appendChild(all);
+Object.keys(names).forEach(function(key){[category,filter].forEach(function(select){var option=document.createElement("option");option.value=key;option.textContent=names[key];select.appendChild(option);});});
+}
+function renderFeatureGrid(){
+var root=el("featureGrid");if(!root)return;root.replaceChildren();
+groups.forEach(function(group){
+var section=document.createElement("section");section.className="feature-group";var heading=document.createElement("h2");heading.textContent=group.name;section.appendChild(heading);
+var grid=document.createElement("div");grid.className="feature-grid";
+group.items.forEach(function(item){
+var button=document.createElement("button");button.type="button";button.className="feature-card";
+var number=Object.keys(names).indexOf(item[0])+1;
+var badge=document.createElement("span");badge.textContent="WORKSPACE "+String(number).padStart(2,"0");var title=document.createElement("strong");title.textContent=item[1];var desc=document.createElement("small");desc.textContent=item[2];
+button.append(badge,title,desc);
+button.addEventListener("click",function(){el("recordCategory").value=item[0];el("recordEditId").value="";el("recordForm").reset();el("recordCategory").value=item[0];el("saveRecordButton").textContent="Save record to cloud";message("recordsStatus",item[1]+": "+item[2]);switchPage("records");el("recordTitle").focus();});
+grid.appendChild(button);
+});
+section.appendChild(grid);root.appendChild(section);
+});
+}
+function safeDetails(item){try{return JSON.stringify(item.details||{});}catch(e){return "";}}
+function startEdit(item){
+el("recordEditId").value=item.id;el("recordCategory").value=item.tool_key;el("recordTitle").value=item.title||"";el("recordAmount").value=item.amount==null?"":item.amount;el("recordDate").value=item.event_date||"";el("recordStatus").value=item.status||"Active";el("recordDetails").value=safeDetails(item);el("saveRecordButton").textContent="Update cloud record";message("recordsStatus","Editing "+(item.title||"record")+".");window.scrollTo({top:0,behavior:"smooth"});
+}
 async function records(){
-var query=client.from("business_records").select("*").order("created_at",{ascending:false}).limit(500),filter=el("recordFilter").value;
+var query=client.from("business_records").select("*").order("created_at",{ascending:false}).limit(1000),filter=el("recordFilter").value;
 if(filter)query=query.eq("tool_key",filter);
 var result=await query;if(result.error){message("recordsStatus",result.error.message,true);return;}
+allRecords=result.data||[];
+var search=(el("recordSearch").value||"").trim().toLowerCase();
+var shown=allRecords.filter(function(item){var target=[item.title,item.tool_key,item.status,JSON.stringify(item.details||{})].join(" ").toLowerCase();return !search||target.indexOf(search)>=0;});
 var body=el("recordsBody");body.replaceChildren();
-(result.data||[]).forEach(function(item){
-var row=document.createElement("tr");cell(row,names[item.tool_key]||item.tool_key);cell(row,item.title);cell(row,item.amount==null?"":"₹"+Number(item.amount).toLocaleString("en-IN"));cell(row,item.event_date||"");cell(row,item.status||"");cell(row,JSON.stringify(item.details||{}));
-var td=document.createElement("td");td.appendChild(actionButton("Delete","danger",async function(){if(!confirm("Delete this business record?"))return;var del=await client.from("business_records").delete().eq("id",item.id);if(del.error){message("recordsStatus",del.error.message,true);return;}await log("BUSINESS_RECORD_DELETED",item.tool_key+": "+item.title);await records();await dashboard();}));row.appendChild(td);body.appendChild(row);
+shown.forEach(function(item){
+var row=document.createElement("tr");cell(row,names[item.tool_key]||item.tool_key);cell(row,item.title);cell(row,item.amount==null?"":inr(item.amount));cell(row,item.event_date||"");cell(row,item.status||"");cell(row,JSON.stringify(item.details||{}));
+var td=document.createElement("td");td.appendChild(actionButton("Edit","secondary",function(){startEdit(item);}));
+td.appendChild(document.createTextNode(" "));
+td.appendChild(actionButton("Delete","danger",async function(){if(!confirm("Delete this record permanently?"))return;var del=await client.from("business_records").delete().eq("id",item.id);if(del.error){message("recordsStatus",del.error.message,true);return;}await log("BUSINESS_RECORD_DELETED",item.tool_key+": "+item.title);await records();await dashboard();}));
+row.appendChild(td);body.appendChild(row);
 });
-message("recordsStatus",(result.data||[]).length+" record(s) shown.");
+message("recordsStatus",shown.length+" record(s) shown · "+allRecords.length+" in selected scope.");
 }
 async function saveRecord(event){
 event.preventDefault();var notes=el("recordDetails").value.trim(),details={};
 if(notes){try{details=JSON.parse(notes);}catch(e){details={notes:notes};}}
-var amount=el("recordAmount").value,payload={tool_key:el("recordCategory").value,title:el("recordTitle").value.trim(),amount:amount===""?null:Number(amount),event_date:el("recordDate").value||null,status:el("recordStatus").value,details:details,created_by:user.id};
-var result=await client.from("business_records").insert(payload);
+var amount=el("recordAmount").value,payload={tool_key:el("recordCategory").value,title:el("recordTitle").value.trim(),amount:amount===""?null:Number(amount),event_date:el("recordDate").value||null,status:el("recordStatus").value,details:details};
+if(!payload.tool_key||!payload.title){message("recordsStatus","Choose a tool category and enter a record title.",true);return;}
+var editId=el("recordEditId").value,result;
+if(editId)result=await client.from("business_records").update(payload).eq("id",editId);
+else{payload.created_by=user.id;result=await client.from("business_records").insert(payload);}
 if(result.error){message("recordsStatus",result.error.message,true);return;}
-await log("BUSINESS_RECORD_CREATED",payload.tool_key+": "+payload.title);el("recordForm").reset();message("recordsStatus","Record saved to the cloud database.");await records();await dashboard();
+await log(editId?"BUSINESS_RECORD_UPDATED":"BUSINESS_RECORD_CREATED",payload.tool_key+": "+payload.title);
+el("recordForm").reset();el("recordEditId").value="";el("saveRecordButton").textContent="Save record to cloud";message("recordsStatus",editId?"Record updated.":"Record saved to the cloud database.");await records();await dashboard();
+}
+async function exportRecords(){
+var rows=allRecords||[],scope=el("recordFilter").value;var list=scope?rows.filter(function(r){return r.tool_key===scope;}):rows;
+downloadJson("kishor-tool-records-"+new Date().toISOString().slice(0,10)+".json",{exported_at:new Date().toISOString(),records:list});
+message("recordsStatus",list.length+" records exported.");await log("BUSINESS_RECORDS_EXPORTED",list.length+" records");
+}
+function calculate(id,fn){var target=el(id);if(target)target.textContent=fn();}
+function updateCalculators(){
+var n=function(id){return Math.max(0,Number(el(id).value)||0);};
+calculate("gstResult",function(){var base=n("gstBase"),rate=n("gstRate"),tax=base*rate/100;return "GST: "+inr(tax)+" · Total: "+inr(base+tax);});
+calculate("discountResult",function(){var base=n("discountBase"),rate=Math.min(100,n("discountRate")),save=base*rate/100;return "Discount: "+inr(save)+" · Net: "+inr(base-save);});
+calculate("balanceResult",function(){var total=n("balanceTotal"),paid=n("balancePaid");return "Balance due: "+inr(Math.max(0,total-paid))+(paid>total?" · Received exceeds bill by "+inr(paid-total):"");});
+calculate("stockResult",function(){return "Estimated stock value: "+inr(n("stockQty")*n("stockRate"));});
 }
 async function activity(){
-var result=await client.from("admin_audit_logs").select("*").order("created_at",{ascending:false}).limit(100);
-if(result.error){text("activityBody",result.error.message);return;}
+var result=await client.from("admin_audit_logs").select("*").order("created_at",{ascending:false}).limit(150);
+if(result.error){message("backupStatus",result.error.message,true);return;}
 var body=el("activityBody");body.replaceChildren();
 (result.data||[]).forEach(function(item){var row=document.createElement("tr");cell(row,new Date(item.created_at).toLocaleString("en-IN"));cell(row,item.action);cell(row,item.details);body.appendChild(row);});
 }
 async function backup(){
-message("backupStatus","Preparing backup...");
-var namesToExport=["bookings","business_records","media_assets","business_knowledge"],data={exported_at:new Date().toISOString(),exported_by:user.email};
-for(var i=0;i<namesToExport.length;i++){var result=await client.from(namesToExport[i]).select("*");if(result.error){message("backupStatus",result.error.message,true);return;}data[namesToExport[i]]=result.data||[];}
-var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
-link.href=url;link.download="kishor-tent-house-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
-message("backupStatus","Backup JSON downloaded. Media binaries remain in cloud Storage.");await log("BACKUP_EXPORTED","JSON backup downloaded");
+message("backupStatus","Preparing secure database export...");
+var tables=["bookings","business_records","media_assets","business_knowledge"],data={exported_at:new Date().toISOString(),exported_by:user.email};
+for(var i=0;i<tables.length;i++){var result=await client.from(tables[i]).select("*");if(result.error){message("backupStatus",result.error.message,true);return;}data[tables[i]]=result.data||[];}
+downloadJson("kishor-tent-house-backup-"+new Date().toISOString().slice(0,10)+".json",data);
+message("backupStatus","JSON backup downloaded. Media binaries remain in private cloud Storage.");await log("BACKUP_EXPORTED","JSON backup downloaded");
 }
 async function knowledge(){
 var result=await client.from("business_knowledge").select("*").order("category",{ascending:true}).order("title",{ascending:true});
 if(result.error){message("knowledgeStatus",result.error.message,true);return;}
 var body=el("knowledgeBody");body.replaceChildren();
 (result.data||[]).forEach(function(item){
-var row=document.createElement("tr");cell(row,item.category);cell(row,item.title);cell(row,item.content);cell(row,item.is_published?"Published":"Draft");
-var td=document.createElement("td");
-td.appendChild(actionButton("Edit","secondary",function(){
-el("knowledgeEditId").value=item.id;
-el("knowledgeCategory").value=item.category;
-el("knowledgeTitle").value=item.title;
-el("knowledgeContent").value=item.content;
-el("knowledgePublished").checked=item.is_published;
-el("saveKnowledgeButton").textContent="Update AI knowledge";
-message("knowledgeStatus","Editing: "+item.title);
-el("knowledgeForm").scrollIntoView({behavior:"smooth",block:"center"});
-}));
+var row=document.createElement("tr");cell(row,item.category);cell(row,item.title);cell(row,item.content);cell(row,item.is_published?"Published":"Draft");var td=document.createElement("td");
+td.appendChild(actionButton("Edit","secondary",function(){el("knowledgeEditId").value=item.id;el("knowledgeCategory").value=item.category;el("knowledgeTitle").value=item.title;el("knowledgeContent").value=item.content;el("knowledgePublished").checked=item.is_published;el("saveKnowledgeButton").textContent="Update AI knowledge";message("knowledgeStatus","Editing "+item.title);el("knowledgeForm").scrollIntoView({behavior:"smooth",block:"center"});}));
 td.appendChild(document.createTextNode(" "));
-td.appendChild(actionButton(item.is_published?"Unpublish":"Publish","secondary",async function(){
-var update=await client.from("business_knowledge").update({is_published:!item.is_published,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",item.id);
-if(update.error){message("knowledgeStatus",update.error.message,true);return;}
-await log("AI_KNOWLEDGE_VISIBILITY_CHANGED",item.title);await knowledge();
-}));
+td.appendChild(actionButton(item.is_published?"Unpublish":"Publish","secondary",async function(){var update=await client.from("business_knowledge").update({is_published:!item.is_published,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",item.id);if(update.error){message("knowledgeStatus",update.error.message,true);return;}await log("AI_KNOWLEDGE_VISIBILITY_CHANGED",item.title);await knowledge();}));
 td.appendChild(document.createTextNode(" "));
-td.appendChild(actionButton("Delete","danger",async function(){
-if(!confirm("Delete this AI knowledge entry?"))return;
-var deleted=await client.from("business_knowledge").delete().eq("id",item.id);
-if(deleted.error){message("knowledgeStatus",deleted.error.message,true);return;}
-await log("AI_KNOWLEDGE_DELETED",item.title);await knowledge();
-}));
+td.appendChild(actionButton("Delete","danger",async function(){if(!confirm("Delete this AI knowledge entry?"))return;var deleted=await client.from("business_knowledge").delete().eq("id",item.id);if(deleted.error){message("knowledgeStatus",deleted.error.message,true);return;}await log("AI_KNOWLEDGE_DELETED",item.title);await knowledge();}));
 row.appendChild(td);body.appendChild(row);
 });
-message("knowledgeStatus",(result.data||[]).length+" knowledge item(s).");
+message("knowledgeStatus",(result.data||[]).length+" verified knowledge item(s).");
 }
 async function saveKnowledge(event){
-event.preventDefault();
-var payload={category:el("knowledgeCategory").value,title:el("knowledgeTitle").value.trim(),content:el("knowledgeContent").value.trim(),is_published:el("knowledgePublished").checked,updated_by:user.id,updated_at:new Date().toISOString()};
+event.preventDefault();var payload={category:el("knowledgeCategory").value,title:el("knowledgeTitle").value.trim(),content:el("knowledgeContent").value.trim(),is_published:el("knowledgePublished").checked,updated_by:user.id,updated_at:new Date().toISOString()};
 if(!payload.title||!payload.content){message("knowledgeStatus","Add a title and verified information.",true);return;}
-var editId=el("knowledgeEditId").value;
-var result=editId
-? await client.from("business_knowledge").update(payload).eq("id",editId)
-: await client.from("business_knowledge").insert(payload);
+var editId=el("knowledgeEditId").value,result=editId?await client.from("business_knowledge").update(payload).eq("id",editId):await client.from("business_knowledge").insert(payload);
 if(result.error){message("knowledgeStatus",result.error.message,true);return;}
 await log(editId?"AI_KNOWLEDGE_UPDATED":"AI_KNOWLEDGE_CREATED",payload.category+": "+payload.title);
-el("knowledgeForm").reset();el("knowledgeEditId").value="";el("knowledgePublished").checked=true;el("saveKnowledgeButton").textContent="Save AI knowledge";
-message("knowledgeStatus",editId?"Knowledge updated. New conversations will use this version.":"Saved. New conversations can now use this knowledge.");await knowledge();
+el("knowledgeForm").reset();el("knowledgeEditId").value="";el("knowledgePublished").checked=true;el("saveKnowledgeButton").textContent="Save AI knowledge";message("knowledgeStatus",editId?"Knowledge updated.":"Knowledge saved for the assistant.");await knowledge();
 }
-function switchPage(name){document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active");});document.querySelectorAll(".navbtn[data-view]").forEach(function(b){b.classList.toggle("active",b.dataset.view===name);});var p=el(name+"-view");if(p)p.classList.add("active");}
 async function signOut(){await log("OWNER_SIGN_OUT","Owner signed out");await client.auth.signOut();user=null;role=null;showLogin("You have signed out.");}
 document.addEventListener("DOMContentLoaded",async function(){
-fillFilters();
-document.querySelectorAll(".navbtn[data-view]").forEach(function(b){b.addEventListener("click",function(){switchPage(b.dataset.view);});});
-el("loginForm").addEventListener("submit",async function(event){
-event.preventDefault();message("loginError","");var button=el("loginButton");button.disabled=true;button.textContent="Checking...";
-var result=await client.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});
-button.disabled=false;button.textContent="Sign in securely";
-if(result.error){message("loginError",result.error.message,true);return;}await authorize(result.data.user);
-});
-el("logoutButton").addEventListener("click",signOut);el("knowledgeForm").addEventListener("submit",saveKnowledge);el("refreshBookings").addEventListener("click",bookings);el("uploadButton").addEventListener("click",uploadMedia);el("recordForm").addEventListener("submit",saveRecord);el("recordFilter").addEventListener("change",records);el("refreshActivity").addEventListener("click",activity);el("exportButton").addEventListener("click",backup);
+fillFilters();renderFeatureGrid();updateCalculators();
+document.querySelectorAll(".navbtn[data-view]").forEach(function(button){button.addEventListener("click",function(){switchPage(button.dataset.view);});});
+el("loginForm").addEventListener("submit",async function(event){event.preventDefault();message("loginError","");var button=el("loginButton");button.disabled=true;button.textContent="Checking...";var result=await client.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});button.disabled=false;button.textContent="Sign in securely";if(result.error){message("loginError",result.error.message,true);return;}await authorize(result.data.user);});
+el("logoutButton").addEventListener("click",signOut);el("knowledgeForm").addEventListener("submit",saveKnowledge);el("refreshBookings").addEventListener("click",bookings);el("uploadButton").addEventListener("click",uploadMedia);el("recordForm").addEventListener("submit",saveRecord);el("recordFilter").addEventListener("change",records);el("recordSearch").addEventListener("input",records);el("refreshActivity").addEventListener("click",activity);el("exportButton").addEventListener("click",backup);el("exportRecordsButton").addEventListener("click",exportRecords);
+el("cancelRecordEdit").addEventListener("click",function(){el("recordForm").reset();el("recordEditId").value="";el("saveRecordButton").textContent="Save record to cloud";message("recordsStatus","Form cleared.");});
+["gstBase","gstRate","discountBase","discountRate","balanceTotal","balancePaid","stockQty","stockRate"].forEach(function(id){el(id).addEventListener("input",updateCalculators);});
 var cfg=window.KTH_SUPABASE_CONFIG||{};
-if(!window.supabase||!cfg.url||!cfg.anonKey){el("setupNotice").classList.remove("hidden");text("setupNotice","Setup required: add the Supabase project URL and anon/publishable key in js/supabase-config.js, run supabase/schema.sql in SQL Editor, and assign an owner role.");el("loginButton").disabled=true;return;}
+if(!window.supabase||!cfg.url||!cfg.anonKey){el("setupNotice").classList.remove("hidden");text("setupNotice","Backend setup required: add the Supabase project URL and anon/publishable key in js/supabase-config.js, run supabase/schema.sql, create the owner account and assign the owner role. No hard-coded admin password is used.");el("loginButton").disabled=true;return;}
 client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var session=await client.auth.getSession();if(session.data&&session.data.session)await authorize(session.data.session.user);
 });
