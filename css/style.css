@@ -1,8 +1,8 @@
 500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap");
 :root{
  --ink:#241a22;--ink-soft:#382932;--cream:#f1e9df;--paper:#fbf8f2;--white:#fffdf9;
- --rust:#7c263f;--rust-dark:#5b1a2f;--brass:#c49a53;--brass-pale:#e4cd9d;
- --moss:#264b3c;--muted:#716b65;--line:#d7cbb9;--line-dark:rgba(255,255,255,.17);
+ --rust:#8d3f3b;--rust-dark:#6f302f;--brass:#b8935d;--brass-pale:#ddc49a;
+ --moss:#59604d;--muted:#716b65;--line:#ded4c7;--line-dark:rgba(255,255,255,.17);
  --serif:"Playfair Display",Georgia,serif;--sans:"Manrope","DM Sans",Arial,sans-serif;
  --page:1220px;--ease:cubic-bezier(.2,.75,.25,1);--shadow:0 24px 70px rgba(25,27,44,.12)
 }
@@ -54,34 +54,10 @@
 #toolSpecificFields input:focus{outline:1px solid var(--gold);border-color:var(--gold)}
 @media(max-width:640px){#toolSpecificFields{grid-template-columns:1fr;padding:12px}}
 
-/* Version 100.1 — Rajasthan editorial redesign */
-:root{--shadow:0 28px 80px rgba(48,22,34,.16)}
-body{background:var(--paper);color:#2b2223}
-.announcement{background:#2b1b24;color:#f7ebd6}.announcement-label,.announcement-inner>a{color:var(--brass-pale)}
-.site-header{background:rgba(251,248,242,.96);border-bottom-color:rgba(124,38,63,.16)}
-.brand-symbol{border-color:var(--brass);color:var(--rust);box-shadow:inset 0 0 0 4px rgba(196,154,83,.08)}
-.main-nav a:hover,.main-nav a[aria-current=page]{color:var(--rust)}
-.hero{background:#2b1b24}.hero-vignette{background:linear-gradient(90deg,rgba(36,17,28,.93),rgba(67,25,44,.72) 43%,rgba(42,20,32,.22) 100%),linear-gradient(0deg,rgba(23,15,20,.45),transparent 45%)}
-.hero-frame{border-color:rgba(228,205,157,.48)}.hero h1 em{color:#f0d69f}.hero-overline,.hero-coordinate{color:#efd89f}
-.button-accent,.header-cta{background:var(--rust);border-color:var(--rust)}.button-accent:hover,.header-cta:hover{background:var(--rust-dark);border-color:var(--rust-dark)}
-.intro-section,.services-section,.approach-section,.faq-section,.gallery-page-section,.enquiry-workspace{background:var(--paper)}
-.services-section,.planning-section,.status-section{background:#f0e6d8}
-.section-heading h2 em,.intro-heading h2 em,.approach-copy h2 em,.faq-intro h2 em,.gallery-page-toolbar h2 em,.home-enquiry-layout h2 em{color:var(--rust)}
-.service-card,.booking-form-card,.enquiry-form-card{border:1px solid #e2d6c5;box-shadow:0 22px 65px rgba(48,22,34,.09)}
-.service-info .service-number,.step-number,.form-step-label{color:var(--rust)}
-.gallery-section,.home-gallery-feature{background:#2b1b24}.home-gallery-feature .section-topline-note{color:var(--brass-pale)}
-.gallery-item{border:1px solid rgba(228,205,157,.24)}.gallery-item:hover{border-color:var(--brass)}
-.home-enquiry-feature,.gallery-contact-strip{background:#e9dccb}
-.home-enquiry-card,.home-enquiry-feature .section-topline{background:#2b1b24;border-color:#684050}
-.home-enquiry-card{box-shadow:0 25px 60px rgba(43,27,36,.2)}
-.gallery-page-hero,.enquiry-page-hero{background:radial-gradient(ellipse at 84% 20%,rgba(124,38,63,.58),transparent 38%),linear-gradient(125deg,#241720,#3a2030 60%,#27382f)}
-.gallery-page-hero:after,.enquiry-page-hero:after{border-color:rgba(228,205,157,.25)}
-.enquiry-workspace{background:linear-gradient(135deg,#f2e9dc,#e8ddcd)}
-.enquiry-form-card{background:#fffdf8}.form-field input,.form-field select,.form-field textarea{background:#fffefa;border-color:#d9cbb8}
-.form-field input:focus,.form-field select:focus,.form-field textarea:focus,.status-form input:focus{border-color:var(--rust);box-shadow:0 0 0 3px rgba(124,38,63,.1)}
-.status-section{background:#2b1b24;color:#fff}.status-section h2{color:#fff}.status-section p{color:#d2c5c6}.status-form input{background:#fffdf8;color:#241a22;border-color:#8d6b71}
-.contact-section{background:#213b31}.contact-photo{opacity:.35}.contact-content .section-topline{border-color:rgba(255,255,255,.28)}
-.site-footer{background:#21171d}.footer-bottom{border-color:rgba(255,255,255,.16)}
-.floating-whatsapp{background:#264b3c}
-.owner-access{color:#dfc49a;font-size:9px;font-weight:700;letter-spacing:.5px;margin-left:18px}.owner-access:hover{color:#fff;text-decoration:underline}
-@media(max-width:760px){.hero{min-height:680px}.hero-frame{inset:13px}.enquiry-workspace{background:#f0e6d8}}
+
+/* 100.1 contrast repair: explicit theme tokens and readable primary actions */
+:root{--ink:#241a22;--ink-soft:#382932;--cream:#f1e9df;--paper:#fbf8f2;--white:#fffdf9;--rust:#7c263f;--rust-dark:#5b1a2f;--brass:#c49a53;--brass-pale:#e4cd9d;--moss:#264b3c;--muted:#716b65;--line:#d7cbb9;--line-dark:rgba(255,255,255,.17);--serif:'Playfair Display',Georgia,serif;--sans:'Manrope','DM Sans',Arial,sans-serif;--page:1220px;--ease:cubic-bezier(.2,.75,.25,1);--shadow:0 24px 70px rgba(25,27,44,.12)}
+.button-accent,.button-accent:visited,.enquiry-bottom .button-accent,.gallery-contact-strip .button-accent{background-color:#7c263f;color:#fff;border-color:#7c263f}
+.button-accent:hover,.enquiry-bottom .button-accent:hover,.gallery-contact-strip .button-accent:hover{background-color:#5b1a2f;color:#fff;border-color:#5b1a2f}
+.button-outline-dark{color:#241a22;background:transparent;border-color:#76664f}
+
