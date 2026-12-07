@@ -191,13 +191,14 @@ retryDelays:[0,3000,5000,10000,20000],
 chunkSize:6*1024*1024,
 uploadDataDuringCreation:true,
 removeFingerprintOnSuccess:true,
-headers:{apikey:cfg.anonKey,authorization:"Bearer "+accessToken},
+headers:{apikey:cfg.anonKey,authorization:"Bearer "+accessToken,"x-upsert":"false"},
+allowedMetaFields:["bucketName","objectName","contentType","cacheControl","metadata"],
 metadata:{bucketName:"public-gallery",objectName:path,contentType:contentType,cacheControl:"3600"},
 onProgress:function(sent,total){onProgress(total?sent/total*100:0);},
 onError:function(error){reject(error);},
 onSuccess:function(){resolve();}
 });
-task.start();
+task.findPreviousUploads().then(function(previous){if(previous&&previous.length)task.resumeFromPreviousUpload(previous[0]);task.start();}).catch(function(){task.start();});
 });
 return;
 }
