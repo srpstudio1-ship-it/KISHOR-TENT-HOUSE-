@@ -1,0 +1,3 @@
+# Gemini is a public customer-help endpoint. The function validates inputs and applies server-side quota controls.
+[functions.gemini-chat]
+verify_jwt = false
