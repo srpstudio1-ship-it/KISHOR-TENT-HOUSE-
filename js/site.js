@@ -85,9 +85,19 @@ document.addEventListener("DOMContentLoaded",function(){
       byId("bookingFormStatus").textContent="Thank you! Your enquiry has been recorded. Reference: "+reference+". Our team can contact you to discuss the details.";
       var waText="New Kishor Tent House enquiry\nReference: "+reference+"\nName: "+data.name+"\nPhone: "+data.phone+"\nEvent: "+data.event+"\nDate: "+data.date+"\nGuests: "+(data.guests||"Not specified")+"\nVenue: "+(data.venue||"Not specified")+"\nRequirements: "+(data.notes||"Not specified");
       var whatsapp=window.open("https://wa.me/919892880155?text="+encodeURIComponent(waText),"_blank","noopener");
-      if(!whatsapp)byId("bookingFormStatus").textContent+=" You can also send the enquiry details to WhatsApp at +91 98928 80155.";
+      if(!whatsapp){var savedLink=document.createElement("a");savedLink.href="https://wa.me/919892880155?text="+encodeURIComponent(waText);savedLink.target="_blank";savedLink.rel="noopener noreferrer";savedLink.className="form-fallback-link";savedLink.textContent="Open WhatsApp to send your enquiry";byId("bookingFormStatus").appendChild(document.createTextNode(" "));byId("bookingFormStatus").appendChild(savedLink);}
       form.reset();
-    }catch(error){byId("bookingFormStatus").textContent=error.message||"The enquiry could not be saved. Please call or WhatsApp our team.";byId("bookingFormStatus").classList.add("error");}
+    }catch(error){
+      var statusNode=byId("bookingFormStatus");
+      statusNode.classList.add("error");
+      statusNode.textContent=(error.message||"The online enquiry service is unavailable.")+" You can still send your details directly:";
+      var fallbackText="New Kishor Tent House enquiry\\nName: "+data.name+"\\nPhone: "+data.phone+"\\nEvent: "+data.event+"\\nDate: "+data.date+"\\nGuests: "+(data.guests||"Not specified")+"\\nVenue: "+(data.venue||"Not specified")+"\\nRequirements: "+(data.notes||"Not specified");
+      var fallbackLink=document.createElement("a");
+      fallbackLink.href="https://wa.me/919892880155?text="+encodeURIComponent(fallbackText);
+      fallbackLink.target="_blank";fallbackLink.rel="noopener noreferrer";fallbackLink.className="form-fallback-link";
+      fallbackLink.textContent="Open WhatsApp with this enquiry";
+      statusNode.appendChild(document.createTextNode(" "));statusNode.appendChild(fallbackLink);
+    }
     finally{button.disabled=false;button.classList.remove("is-loading");button.querySelector("span").textContent=document.documentElement.lang==="hi"?"बुकिंग पूछताछ भेजें":"Send booking enquiry";}
   });
   byId("statusForm").addEventListener("submit",async function(event){
