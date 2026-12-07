@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171a2d">
+<meta name="description" content="Send an event enquiry to Kishor Tent House, Naya Morseem, Rajasthan. Share your event date, location, guest count and decoration requirements.">
+<meta name="robots" content="index,follow">
+<title>Event Enquiry | Kishor Tent House — Plan Your Celebration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"><link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase-config.js" defer></script><script src="js/cloud-public.js" defer></script><script src="js/site.js" defer></script>
+</head>
+<body>
+<div class="announcement"><div class="announcement-inner"><span class="announcement-label"><i class="fa-solid fa-sparkles"></i> KISHOR TENT HOUSE</span><span class="announcement-copy">YOUR NEXT CELEBRATION STARTS WITH A CONVERSATION</span><a href="gallery.html">VIEW INSPIRATION <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="index.html"><span class="brand-symbol"><span>K</span><i class="fa-solid fa-asterisk"></i></span><span class="brand-wordmark"><strong>KISHOR <em>TENT HOUSE</em></strong><small>EVENTS · DÉCOR · GATHERINGS</small></span></a>
+<div class="header-middle"><span class="header-location"><i class="fa-solid fa-location-dot"></i> NAYA MORSEEM · RAJASTHAN</span><a href="tel:+919892880155">+91 98928 80155</a></div>
+<div class="header-actions"><button class="language-switch" id="languageSwitch" type="button"><i class="fa-solid fa-language"></i><span>हिन्दी</span></button><a class="header-cta" href="gallery.html">View gallery <i class="fa-solid fa-arrow-up-right-from-square"></i></a><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button></div>
+</div><nav class="main-nav" id="mainNav"><a href="index.html">Home</a><a href="index.html#services">What we do</a><a href="gallery.html">Our work</a><a href="index.html#about">Our approach</a><a href="enquiry.html" aria-current="page">Enquire</a><a href="index.html#contact">Find us</a></nav></header>
+<main>
+<section class="enquiry-page-hero"><div class="page-container"><div class="section-topline"><span>ENQUIRY DESK / 01</span><span class="section-topline-note">KISHOR TENT HOUSE · RAJASTHAN</span></div><p class="eyebrow">LET'S START WITH THE DETAILS</p><h1>Tell us about<br><em>your celebration.</em></h1><p class="enquiry-page-lead">Share a few essentials about your event. Our team can then discuss the setup, availability, quotation and next steps directly with you.</p><div class="enquiry-quick-links"><a href="tel:+919892880155"><i class="fa-solid fa-phone"></i> +91 98928 80155</a><a href="https://wa.me/919892880155" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp the team</a></div></div></section>
+<section class="enquiry-workspace section-pad"><div class="page-container enquiry-layout">
+<div class="enquiry-side">
+<div class="enquiry-step"><span>01</span><div><strong>Share the occasion</strong><p>Event type, date, venue and expected guests help us understand your plan.</p></div></div>
+<div class="enquiry-step"><span>02</span><div><strong>Describe the arrangements</strong><p>Tell us about tenting, mandap, stage, lighting, seating or any special requirements.</p></div></div>
+<div class="enquiry-step"><span>03</span><div><strong>Talk through the proposal</strong><p>Our team must confirm availability, scope, pricing and terms with you. Sending this form is not a confirmed booking.</p></div></div>
+<div class="enquiry-side-note"><i class="fa-solid fa-shield-halved"></i><span>Use the official contact number on this page. Never share OTPs, passwords or bank card details in an event enquiry.</span></div>
+</div>
+<div class="booking-form-card enquiry-form-card"><div class="form-card-heading"><div><span class="form-step-label">NEW EVENT / ENQUIRY</span><h3>A few details to get started</h3></div><span class="form-star">✳</span></div>
+<form id="publicBookingForm">
+<div class="form-grid">
+<label class="form-field"><span>Your full name *</span><input id="bookingName" name="name" type="text" maxlength="120" autocomplete="name" placeholder="Enter your name" required></label>
+<label class="form-field"><span>Mobile number *</span><input id="bookingPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" required></label>
+<label class="form-field"><span>Event type *</span><select id="bookingEvent" name="event" required><option value="">Select an occasion</option><option>Wedding</option><option>Reception</option><option>Sangeet / Mehendi</option><option>Birthday</option><option>Anniversary</option><option>Religious gathering / Jagran</option><option>Community / Corporate event</option><option>Other</option></select></label>
+<label class="form-field"><span>Event date *</span><input id="bookingDate" name="date" type="date" required></label>
+<label class="form-field"><span>Expected guests</span><select id="bookingGuests" name="guests"><option value="">Choose a range</option><option>Under 100</option><option>100–300</option><option>300–500</option><option>500–1000</option><option>1000+</option><option>Not decided</option></select></label>
+<label class="form-field"><span>Event venue / location</span><input id="bookingVenue" name="venue" type="text" maxlength="160" placeholder="Village, town or venue"></label>
+<label class="form-field form-field-full"><span>Services and requirements</span><textarea id="bookingNotes" name="notes" rows="5" maxlength="1200" placeholder="Tell us about tent size, mandap, stage, lighting, seating or other arrangements..."></textarea></label>
+</div>
+<button id="bookingSubmit" class="button button-accent button-submit" type="submit"><span>Send event enquiry</span><i class="fa-solid fa-arrow-right"></i></button>
+<p class="form-status" id="bookingFormStatus" role="status" aria-live="polite"></p>
+<p class="form-disclaimer">Submitting an enquiry does not confirm an event booking. Our team will contact you to discuss availability, pricing, scope and terms.</p>
+</form></div>
+</div></section>
+<section class="status-section enquiry-status-section"><div class="page-container status-layout"><div><p class="eyebrow">ALREADY SENT AN ENQUIRY?</p><h2>Check your enquiry <em>status.</em></h2><p>Enter the reference code shown after online submission and the same 10-digit registered mobile number.</p></div>
+<form class="status-form" id="statusForm"><label><span>Enquiry reference</span><input id="statusReference" type="text" maxlength="40" placeholder="KTH-2026-XXXXXXXXXX" required></label><label><span>Registered mobile number</span><input id="statusPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" required></label><button id="statusSubmit" class="button button-outline-light" type="submit"><span>Check status</span><i class="fa-solid fa-arrow-right"></i></button><p id="statusResult" class="status-result" role="status" aria-live="polite"></p></form></div></section>
+<section class="enquiry-bottom"><div class="page-container"><div><p class="eyebrow">NEED TO TALK FIRST?</p><h2>Call or message<br><em>our team directly.</em></h2></div><div class="contact-actions"><a class="button button-accent" href="tel:+919892880155"><i class="fa-solid fa-phone"></i> Call Kishor Tent House</a><a class="button button-outline-dark" href="https://wa.me/919892880155" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a></div></div></section>
+</main>
+<footer class="site-footer"><div class="page-container footer-main"><a class="brand footer-brand" href="index.html"><span class="brand-symbol"><span>K</span><i class="fa-solid fa-asterisk"></i></span><span class="brand-wordmark"><strong>KISHOR <em>TENT HOUSE</em></strong><small>EVENTS · DÉCOR · GATHERINGS</small></span></a><p>Made for moments that bring everyone together.</p><div class="footer-links"><a href="tel:+919892880155" aria-label="Call"><i class="fa-solid fa-phone"></i></a><a href="https://wa.me/919892880155" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a></div></div><div class="page-container footer-bottom"><span>© <span id="currentYear"></span> Kishor Tent House. All rights reserved.</span><a href="index.html">Back to home ↑</a></div></footer>
+<a href="https://wa.me/919892880155" class="floating-whatsapp" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i><span>Let's chat</span></a><button class="back-to-top" id="backToTop" type="button" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+</body></html>
