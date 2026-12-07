@@ -1,8 +1,8 @@
 500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap");
 :root{
- --ink:#191b2c;--ink-soft:#25283d;--cream:#f2ece2;--paper:#fbf9f4;--white:#fffefa;
- --rust:#b85a43;--rust-dark:#954631;--brass:#c4a172;--brass-pale:#dfc9a5;
- --moss:#5e6753;--muted:#77766f;--line:#ded7cb;--line-dark:rgba(255,255,255,.17);
+ --ink:#241a22;--ink-soft:#382932;--cream:#f1e9df;--paper:#fbf8f2;--white:#fffdf9;
+ --rust:#8d3f3b;--rust-dark:#6f302f;--brass:#b8935d;--brass-pale:#ddc49a;
+ --moss:#59604d;--muted:#716b65;--line:#ded4c7;--line-dark:rgba(255,255,255,.17);
  --serif:"Playfair Display",Georgia,serif;--sans:"Manrope","DM Sans",Arial,sans-serif;
  --page:1220px;--ease:cubic-bezier(.2,.75,.25,1);--shadow:0 24px 70px rgba(25,27,44,.12)
 }
