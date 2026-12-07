@@ -78,8 +78,8 @@ Deno.serve(async (request: Request) => {
     || request.headers.get("cf-connecting-ip")
     || request.headers.get("x-real-ip")
     || "unknown";
-  const pepper = Deno.env.get("AI_RATE_LIMIT_SALT") || "";
-  if (pepper.length < 32) return jsonResponse({ error: "The AI request-protection salt has not been configured. Please contact the site owner." }, 503);
+  const pepper = Deno.env.get("AI_RATE_LIMIT_SALT") || secretKey;
+  if (pepper.length < 32) return jsonResponse({ error: "The AI request-protection secret is unavailable. Please contact the site owner." }, 503);
   const clientKey = await sha256(pepper + ":" + forwarded);
 
   const admin = createClient(supabaseUrl, secretKey, {
