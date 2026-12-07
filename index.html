@@ -19,11 +19,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=100.1.1">
+  <link rel="stylesheet" href="css/style.css?v=100.1.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js?v=100.1.1" defer></script>
-  <script src="js/cloud-public.js?v=100.1.1" defer></script>
-  <script src="js/site.js?v=100.1.1" defer></script>
+  <script src="js/cloud-public.js?v=100.1.2" defer></script>
+  <script src="js/site.js?v=100.1.2" defer></script>
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -143,11 +143,12 @@
   <div class="page-container">
     <div class="section-topline"><span>04 / THE VISUAL STORY</span><a class="section-topline-note" href="gallery.html">VIEW FULL PORTFOLIO ↗</a></div>
     <div class="section-heading gallery-heading"><div><p class="eyebrow">A LOOK AT THE POSSIBILITIES</p><h2>See the space<br><em>become a celebration.</em></h2></div><div class="gallery-tools"><p>Explore event inspiration, decoration ideas and the photographs or videos published by the Kishor Tent House team.</p><a class="button button-outline" href="gallery.html">Explore the gallery <i class="fa-solid fa-arrow-right"></i></a></div></div>
-    <div class="home-gallery-grid">
+    <div class="home-gallery-grid home-media-track" id="homeMediaTrack" aria-live="polite">
       <a href="gallery.html"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85" alt="Floral wedding ceremony inspiration"><span>THE CEREMONY</span></a>
       <a href="gallery.html"><img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=85" alt="Wedding table and mandap inspiration"><span>THE DETAILS</span></a>
       <a href="gallery.html"><img src="https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=85" alt="Wedding reception stage inspiration"><span>THE RECEPTION</span></a>
     </div>
+    <div class="home-media-controls" aria-label="Homepage media controls"><button type="button" id="homeMediaPrev" aria-label="Previous media"><i class="fa-solid fa-arrow-left"></i></button><span id="homeMediaStatus">Latest published photos and videos</span><button type="button" id="homeMediaNext" aria-label="Next media"><i class="fa-solid fa-arrow-right"></i></button><a href="gallery.html">View all media ↗</a></div>
   </div>
 </section>
 
@@ -178,7 +179,7 @@
     <section class="contact-section" id="contact"><div class="contact-photo"></div><div class="page-container contact-content"><div class="section-topline"><span>09 / COME SAY HELLO</span><span class="section-topline-note">KHEteswar MARKET · NAYA MORSEEM</span></div><p class="eyebrow" data-en="WE'RE READY TO HEAR YOUR IDEAS" data-hi="आपके विचार सुनने के लिए तैयार हैं">WE'RE READY TO HEAR YOUR IDEAS</p><h2 data-en="A good celebration<br>starts with <em>hello.</em>" data-hi="अच्छे समारोह की शुरुआत<br><em>नमस्ते</em> से होती है।">A good celebration<br>starts with <em>hello.</em></h2><p class="contact-lead" data-en="Tell us what you're planning. We would be glad to talk through the details." data-hi="आप क्या आयोजन कर रहे हैं, हमें बताएं। हम खुशी से आपकी योजना पर बात करेंगे।">Tell us what you're planning. We would be glad to talk through the details.</p><div class="contact-actions"><a class="button button-accent" href="tel:+919892880155"><i class="fa-solid fa-phone"></i><span data-en="Call +91 98928 80155" data-hi="कॉल करें +91 98928 80155">Call +91 98928 80155</span></a><a class="button button-outline" href="https://wa.me/919892880155" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i><span data-en="WhatsApp our team" data-hi="व्हाट्सऐप करें">WhatsApp our team</span></a><a class="button button-outline" href="gallery.html"><i class="fa-regular fa-images"></i><span>View Gallery</span></a></div><div class="contact-bottom"><div><i class="fa-solid fa-location-dot"></i><span>Kheteswar Market, Naya Morseem, Rajasthan, India</span></div><a href="https://maps.app.goo.gl/FCrkx3vYQatsKN9s8" target="_blank" rel="noopener"><span data-en="Open exact pinned location in Google Maps" data-hi="Google Maps पर सही स्थान देखें">Open location in Maps</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div></section>
   </main>
 
-  <footer class="site-footer"><div class="page-container footer-main"><a class="brand footer-brand" href="#top"><span class="brand-symbol"><span>K</span><i class="fa-solid fa-asterisk"></i></span><span class="brand-wordmark"><strong>KISHOR <em>TENT HOUSE</em></strong><small>EVENTS · DÉCOR · GATHERINGS</small></span></a><p data-en="Made for moments that bring everyone together." data-hi="उन पलों के लिए जो सबको साथ लाते हैं।">Made for moments that bring everyone together.</p><div class="footer-links"><a href="tel:+919892880155" aria-label="Call"><i class="fa-solid fa-phone"></i></a><a href="https://wa.me/919892880155" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a></div></div><div class="page-container footer-bottom"><span>© <span id="currentYear"></span> Kishor Tent House. <span data-en="All rights reserved." data-hi="सर्वाधिकार सुरक्षित।">All rights reserved.</span></span><a href="#top" data-en="Back to top ↑" data-hi="ऊपर जाएं ↑">Back to top ↑</a></div></footer>
+  <footer class="site-footer"><div class="page-container footer-main"><a class="brand footer-brand" href="#top"><span class="brand-symbol"><span>K</span><i class="fa-solid fa-asterisk"></i></span><span class="brand-wordmark"><strong>KISHOR <em>TENT HOUSE</em></strong><small>EVENTS · DÉCOR · GATHERINGS</small></span></a><p data-en="Made for moments that bring everyone together." data-hi="उन पलों के लिए जो सबको साथ लाते हैं।">Made for moments that bring everyone together.</p><div class="footer-links"><a href="tel:+919892880155" aria-label="Call"><i class="fa-solid fa-phone"></i></a><a href="https://wa.me/919892880155" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a></div></div><a class="footer-admin-link" href="kth-private-desk-7q4m.html" rel="nofollow"><i class="fa-solid fa-lock"></i> Owner / Admin</a><div class="page-container footer-bottom"><span>© <span id="currentYear"></span> Kishor Tent House. <span data-en="All rights reserved." data-hi="सर्वाधिकार सुरक्षित।">All rights reserved.</span></span><a href="#top" data-en="Back to top ↑" data-hi="ऊपर जाएं ↑">Back to top ↑</a></div></footer>
 
   <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
   <a class="floating-whatsapp" href="https://wa.me/919892880155?text=Hello%20Kishor%20Tent%20House%2C%20I%20would%20like%20to%20discuss%20an%20event." target="_blank" rel="noopener" aria-label="Chat with Kishor Tent House on WhatsApp"><i class="fa-brands fa-whatsapp"></i><span data-en="Let's chat" data-hi="बात करें">Let's chat</span></a>
