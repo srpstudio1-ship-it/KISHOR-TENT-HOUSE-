@@ -25,14 +25,15 @@ async function loadGallery(filter){
   galleryFilter=filter||galleryFilter;
   if(!client){var fallbackGrid=el("galleryGrid");if(!fallbackGrid||!fallbackGrid.querySelector("[data-local-gallery]"))galleryMessage("The online gallery will appear here once the website database is connected.");return;}
   var grid=el("galleryGrid");if(!grid)return;
-  galleryMessage("Loading event photos and videos...");
+  var hasStaticFallback=!!grid.querySelector("[data-local-gallery]");
+  if(!hasStaticFallback)galleryMessage("Loading event photos and videos...");
   try{
     var query=client.from("media_assets").select("id,caption,media_type,object_path,created_at").eq("is_published",true).order("created_at",{ascending:false}).limit(48);
     if(galleryFilter==="image")query=query.like("media_type","image/%");
     if(galleryFilter==="video")query=query.like("media_type","video/%");
     var result=await query;if(result.error)throw result.error;
+    if(!result.data||!result.data.length){if(hasStaticFallback)return;galleryMessage("No published media in this category yet. Please check back soon.");return;}
     grid.replaceChildren();
-    if(!result.data||!result.data.length){galleryMessage("No published media in this category yet. Please check back soon.");return;}
     for(var i=0;i<result.data.length;i++){
       var asset=result.data[i],url=await signedUrl(asset.object_path);
       if(url.error)continue;
@@ -50,7 +51,7 @@ async function loadGallery(filter){
       grid.appendChild(item);
     }
     if(!grid.children.length)galleryMessage("The gallery is temporarily unavailable.");
-  }catch(error){console.error("Gallery load failed:",error);galleryMessage("We could not load the gallery right now. Please try again later.");}
+  }catch(error){console.error("Gallery load failed:",error);if(!hasStaticFallback)galleryMessage("We could not load the gallery right now. Please try again later.");}
 }
 async function submitBooking(data){
   if(!client)throw new Error("Online booking is not connected yet. Please call or WhatsApp our team.");
