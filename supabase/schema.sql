@@ -49,7 +49,7 @@ grant select,insert,update,delete on public.business_records to authenticated;
 grant select,insert on public.admin_audit_logs to authenticated;
 grant usage,select on sequence public.admin_audit_logs_id_seq to authenticated;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values('public-gallery','public-gallery',false,104857600,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
+values('public-gallery','public-gallery',false,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
 on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
 drop policy if exists "public reads published Kishor gallery objects" on storage.objects;
 create policy "public reads published Kishor gallery objects" on storage.objects for select to anon,authenticated using(bucket_id='public-gallery' and (public.is_kth_admin() or exists(select 1 from public.media_assets a where a.object_path=name and a.is_published=true)));
