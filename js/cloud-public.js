@@ -9,10 +9,7 @@ if(window.supabase&&cfg.url&&cfg.anonKey){
 function el(id){return document.getElementById(id);}
 function setStatus(id,text,error){var node=el(id);if(node){node.textContent=text||"";node.classList.toggle("error",!!error);}}
 function makeReference(){
-  var bytes=new Uint8Array(12);
-  if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(bytes);
-  else for(var i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
-  var random=Array.from(bytes,function(value){return value.toString(16).padStart(2,"0");}).join("").toUpperCase();
+  var random=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase():Math.random().toString(36).slice(2,12).toUpperCase();
   return "KTH-"+new Date().getFullYear()+"-"+random;
 }
 function galleryMessage(text){
@@ -82,10 +79,11 @@ async function checkBooking(reference,phone){
   return result.data[0];
 }
 async function askGemini(message,history){
-  if(!client)throw new Error("The AI assistant is being connected. Please call or WhatsApp our team for help.");
+  var unavailable="I’m temporarily unavailable. Please call or WhatsApp +91 98928 80155 and our team will help.";
+  if(!client)throw new Error(unavailable);
   var result=await client.functions.invoke("gemini-chat",{body:{message:message,history:(history||[]).slice(-10)}});
-  if(result.error)throw result.error;
-  if(!result.data||!result.data.reply)throw new Error("The assistant did not return a response. Please try again.");
+  if(result.error)throw new Error(unavailable);
+  if(!result.data||!result.data.reply)throw new Error(unavailable);
   return result.data.reply;
 }
 window.KTHCloud={
@@ -98,3 +96,4 @@ window.KTHCloud={
 };
 document.addEventListener("DOMContentLoaded",function(){loadGallery("all");});
 })();
+
