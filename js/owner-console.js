@@ -64,6 +64,35 @@ var groups=[
 ]}
 ];
 var names={};groups.forEach(function(group){group.items.forEach(function(item){names[item[0]]=item[1];});});
+var toolFieldSchema={"client_crm":"Customer name|Phone|Email|Lead source|Next follow-up","event_calendar":"Client name|Venue|Start time|End time","date_blocks":"Date|Reason|Notes","event_checklists":"Checklist item|Assigned to|Due date|Completed","event_tasks":"Task owner|Due date|Priority|Completion date","client_preferences":"Client name|Theme|Colour palette|Special requests","guest_planner":"Adults|Children|VIP guests|Seating style","venue_surveys":"Venue contact|Dimensions|Power access|Access notes","event_timelines":"Milestone|Start time|End time|Responsible person","booking_notes":"Booking reference|Client|Note type|Follow-up date","quote_register":"Quote number|Client|Valid until|Tax rate","quote_items":"Quote number|Service|Quantity|Unit price","invoice_register":"Invoice number|Customer|GSTIN|Tax rate","payment_ledger":"Invoice reference|Payment mode|Transaction reference|Due date","advance_register":"Booking reference|Amount received|Payment date|Payment mode","outstanding_dues":"Customer|Invoice reference|Due date|Follow-up status","receipt_register":"Receipt number|Payer|Payment mode|Payment date","expense_register":"Expense category|Vendor|Payment mode|Bill reference","vendor_bills":"Vendor|Bill number|Due date|Payment status","discount_records":"Customer|Requested discount|Approved by|Reason","inventory_catalog":"SKU|Unit|Available quantity|Reorder level","stock_inward":"SKU|Quantity received|Supplier|Received date","stock_outward":"SKU|Quantity issued|Event reference|Return date","event_allocations":"Event reference|SKU|Allocated quantity|Return due date","returns_damage":"SKU|Returned quantity|Damaged quantity|Missing quantity","stock_valuation":"SKU|Quantity|Unit cost|Valuation date","furniture_stock":"Furniture type|Available quantity|Condition|Storage location","tent_stock":"Tent type|Available quantity|Dimensions|Condition","decor_stock":"Decor item|Available quantity|Condition|Storage location","lighting_stock":"Equipment|Available quantity|Power rating|Condition","vendor_directory":"Contact person|Phone|Email|Service type","vendor_quotes":"Vendor|Quote reference|Quoted amount|Valid until","purchase_orders":"Purchase order number|Vendor|Expected delivery|Order status","vendor_payments":"Vendor|Invoice reference|Amount paid|Payment date","staff_directory":"Staff name|Phone|Role|Emergency contact","staff_attendance":"Staff name|Attendance date|Shift|Attendance status","staff_assignments":"Event reference|Staff name|Duty|Reporting time","payroll_estimates":"Staff name|Work days|Daily wage|Payment status","vehicle_register":"Vehicle number|Vehicle type|Capacity|Fitness expiry","driver_schedule":"Driver name|Vehicle number|Event reference|Trip time","service_catalog":"Service name|Description|Active status|Starting price","rate_cards":"Package name|Service inclusions|Rate|Valid until","promotion_register":"Offer code|Discount|Start date|End date","feedback_register":"Customer|Rating|Feedback date|Permission to publish","contract_register":"Contract reference|Client|Signed date|Document link","faq_library":"Question|Answer|Language|Published status","media_notes":"Media filename|Caption|Category|Publication date","ai_training_notes":"Topic|Verified source|Review date|Approval status","maintenance_log":"Equipment|Issue|Repair cost|Completion date","team_operations":"Team member|Shift|Handover note|Next action"};
+function fieldInputType(label){
+ var key=label.toLowerCase();
+ if(/date|expiry|until|follow-up|delivery|completion/.test(key))return "date";
+ if(/time|shift/.test(key))return "time";
+ if(/phone|mobile/.test(key))return "tel";
+ if(/email/.test(key))return "email";
+ if(/quantity|qty|guests|adults|children|rating|days|capacity|discount|tax rate|unit price|unit cost|amount|rate|cost|price|wage|power rating|dimensions/.test(key))return "number";
+ if(/link|url/.test(key))return "url";
+ return "text";
+}
+function renderToolFields(toolKey,values){
+ var root=el("toolSpecificFields");if(!root)return;root.replaceChildren();
+ (toolFieldSchema[toolKey]||"Reference|Contact|Notes").split("|").forEach(function(label){
+  var wrap=document.createElement("label");wrap.className="field";
+  var title=document.createElement("span");title.textContent=label;wrap.appendChild(title);
+  var input=document.createElement("input");input.type=fieldInputType(label);input.dataset.detailKey=label;
+  if(input.type==="number"){input.min="0";input.step="any";}
+  input.value=values&&values[label]!=null?String(values[label]):"";
+  input.placeholder="Enter "+label.toLowerCase();
+  wrap.appendChild(input);root.appendChild(wrap);
+ });
+}
+function collectToolFields(){
+ var data={},root=el("toolSpecificFields");if(!root)return data;
+ root.querySelectorAll("[data-detail-key]").forEach(function(input){if(input.value.trim()!=="")data[input.dataset.detailKey]=input.type==="number"?Number(input.value):input.value.trim();});
+ return data;
+}
+
 function el(id){return document.getElementById(id);}
 function text(id,value){var node=el(id);if(node)node.textContent=value==null?"":String(value);}
 function message(id,value,error){var node=el(id);if(node){node.textContent=value||"";node.style.color=error?"#f5a097":"#cfad79";}}
@@ -168,7 +197,7 @@ var button=document.createElement("button");button.type="button";button.classNam
 var number=Object.keys(names).indexOf(item[0])+1;
 var badge=document.createElement("span");badge.textContent="WORKSPACE "+String(number).padStart(2,"0");var title=document.createElement("strong");title.textContent=item[1];var desc=document.createElement("small");desc.textContent=item[2];
 button.append(badge,title,desc);
-button.addEventListener("click",function(){el("recordCategory").value=item[0];el("recordEditId").value="";el("recordForm").reset();el("recordCategory").value=item[0];el("saveRecordButton").textContent="Save record to cloud";message("recordsStatus",item[1]+": "+item[2]);switchPage("records");el("recordTitle").focus();});
+button.addEventListener("click",function(){el("recordForm").reset();el("recordEditId").value="";el("recordCategory").value=item[0];renderToolFields(item[0],{});el("saveRecordButton").textContent="Save "+item[1]+" record";message("recordsStatus",item[1]+": "+item[2]);switchPage("records");el("recordTitle").focus();});
 grid.appendChild(button);
 });
 section.appendChild(grid);root.appendChild(section);
@@ -176,7 +205,7 @@ section.appendChild(grid);root.appendChild(section);
 }
 function safeDetails(item){try{return JSON.stringify(item.details||{});}catch(e){return "";}}
 function startEdit(item){
-el("recordEditId").value=item.id;el("recordCategory").value=item.tool_key;el("recordTitle").value=item.title||"";el("recordAmount").value=item.amount==null?"":item.amount;el("recordDate").value=item.event_date||"";el("recordStatus").value=item.status||"Active";el("recordDetails").value=safeDetails(item);el("saveRecordButton").textContent="Update cloud record";message("recordsStatus","Editing "+(item.title||"record")+".");window.scrollTo({top:0,behavior:"smooth"});
+el("recordEditId").value=item.id;el("recordCategory").value=item.tool_key;el("recordTitle").value=item.title||"";el("recordAmount").value=item.amount==null?"":item.amount;el("recordDate").value=item.event_date||"";el("recordStatus").value=item.status||"Active";el("recordDetails").value=safeDetails(item);renderToolFields(item.tool_key,item.details||{});el("saveRecordButton").textContent="Update cloud record";message("recordsStatus","Editing "+(item.title||"record")+".");window.scrollTo({top:0,behavior:"smooth"});
 }
 async function records(){
 var query=client.from("business_records").select("*").order("created_at",{ascending:false}).limit(1000),filter=el("recordFilter").value;
@@ -197,7 +226,7 @@ message("recordsStatus",shown.length+" record(s) shown · "+allRecords.length+" 
 }
 async function saveRecord(event){
 event.preventDefault();var notes=el("recordDetails").value.trim(),details={};
-if(notes){try{details=JSON.parse(notes);}catch(e){details={notes:notes};}}
+if(notes){try{details=JSON.parse(notes);}catch(e){details={notes:notes};}}details=Object.assign({},details,collectToolFields());
 var amount=el("recordAmount").value,payload={tool_key:el("recordCategory").value,title:el("recordTitle").value.trim(),amount:amount===""?null:Number(amount),event_date:el("recordDate").value||null,status:el("recordStatus").value,details:details};
 if(!payload.tool_key||!payload.title){message("recordsStatus","Choose a tool category and enter a record title.",true);return;}
 var editId=el("recordEditId").value,result;
@@ -258,11 +287,11 @@ el("knowledgeForm").reset();el("knowledgeEditId").value="";el("knowledgePublishe
 }
 async function signOut(){await log("OWNER_SIGN_OUT","Owner signed out");await client.auth.signOut();user=null;role=null;showLogin("You have signed out.");}
 document.addEventListener("DOMContentLoaded",async function(){
-fillFilters();renderFeatureGrid();updateCalculators();
+fillFilters();renderFeatureGrid();renderToolFields(el("recordCategory").value,{});updateCalculators();el("recordCategory").addEventListener("change",function(){renderToolFields(this.value,{});});
 document.querySelectorAll(".navbtn[data-view]").forEach(function(button){button.addEventListener("click",function(){switchPage(button.dataset.view);});});
 el("loginForm").addEventListener("submit",async function(event){event.preventDefault();message("loginError","");var button=el("loginButton");button.disabled=true;button.textContent="Checking...";var result=await client.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});button.disabled=false;button.textContent="Sign in securely";if(result.error){message("loginError",result.error.message,true);return;}await authorize(result.data.user);});
 el("logoutButton").addEventListener("click",signOut);el("knowledgeForm").addEventListener("submit",saveKnowledge);el("refreshBookings").addEventListener("click",bookings);el("uploadButton").addEventListener("click",uploadMedia);el("recordForm").addEventListener("submit",saveRecord);el("recordFilter").addEventListener("change",records);el("recordSearch").addEventListener("input",records);el("refreshActivity").addEventListener("click",activity);el("exportButton").addEventListener("click",backup);el("exportRecordsButton").addEventListener("click",exportRecords);
-el("cancelRecordEdit").addEventListener("click",function(){el("recordForm").reset();el("recordEditId").value="";el("saveRecordButton").textContent="Save record to cloud";message("recordsStatus","Form cleared.");});
+el("cancelRecordEdit").addEventListener("click",function(){el("recordForm").reset();el("recordEditId").value="";renderToolFields(el("recordCategory").value,{});el("saveRecordButton").textContent="Save record to cloud";message("recordsStatus","Form cleared.");});
 ["gstBase","gstRate","discountBase","discountRate","balanceTotal","balancePaid","stockQty","stockRate"].forEach(function(id){el(id).addEventListener("input",updateCalculators);});
 var cfg=window.KTH_SUPABASE_CONFIG||{};
 if(!window.supabase||!cfg.url||!cfg.anonKey){el("setupNotice").classList.remove("hidden");text("setupNotice","Backend setup required: add the Supabase project URL and anon/publishable key in js/supabase-config.js, run supabase/schema.sql, create the owner account and assign the owner role. No hard-coded admin password is used.");el("loginButton").disabled=true;return;}

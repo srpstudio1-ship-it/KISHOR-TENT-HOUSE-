@@ -43,3 +43,13 @@
 .form-fallback-link{display:inline-block;margin:7px 0 0;color:var(--rust-dark);font-weight:800;text-decoration:underline;text-underline-offset:3px}.form-status.error .form-fallback-link{color:#8f3427}
 @media(max-width:760px){.home-gallery-feature .section-heading{grid-template-columns:1fr;gap:16px}.home-gallery-grid{grid-template-columns:1fr 1fr;gap:8px}.home-gallery-grid a,.home-gallery-grid a:first-child{height:175px}.home-enquiry-layout{grid-template-columns:1fr;gap:32px}.home-enquiry-layout .section-topline{margin-bottom:35px}.home-enquiry-card{min-height:220px;padding:30px 25px}.gallery-page-hero,.enquiry-page-hero{padding:35px 0 65px}.gallery-page-hero .eyebrow,.enquiry-page-hero .eyebrow{margin-top:43px}.gallery-page-hero h1,.enquiry-page-hero h1{font-size:clamp(49px,11vw,70px)}.gallery-page-toolbar{align-items:flex-start;flex-direction:column}.gallery-page-toolbar h2{font-size:34px}.gallery-page-grid{grid-template-columns:1fr 1fr;grid-template-rows:225px 165px 165px;gap:8px}.gallery-page-grid .gallery-item-large{grid-row:span 2}.gallery-contact-strip>.page-container,.enquiry-bottom>.page-container{align-items:flex-start;flex-direction:column}.enquiry-layout{grid-template-columns:1fr;gap:30px}.enquiry-side{padding-top:0}.enquiry-form-card{padding:28px 20px}.enquiry-status-section .status-layout{grid-template-columns:1fr}}
 @media(max-width:440px){.home-gallery-grid{grid-template-columns:1fr}.home-gallery-grid a,.home-gallery-grid a:first-child{height:200px}.gallery-page-grid{grid-template-rows:190px 140px 140px}.enquiry-form-card{padding:23px 16px}.gallery-page-meta,.enquiry-quick-links{gap:13px;flex-direction:column}.gallery-contact-strip,.enquiry-bottom{padding:48px 0}}
+
+/* Version 100.1 — dedicated operational module forms */
+.gallery-page-meta a,.enquiry-quick-links a{display:inline-flex;align-items:center;gap:9px;color:var(--rust);font-size:10px;font-weight:800}
+.gallery-page-meta a:hover,.enquiry-quick-links a:hover{text-decoration:underline;text-underline-offset:4px}
+#toolSpecificFields{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;margin:4px 0;background:#101525;border:1px solid var(--line)}
+#toolSpecificFields .field{margin:0}
+#toolSpecificFields .field span{display:block;font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:#c8c4bb;font-weight:800;margin-bottom:6px}
+#toolSpecificFields input{width:100%;background:#0c1220;color:#fff;border:1px solid #44495a;padding:10px;min-width:0}
+#toolSpecificFields input:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+@media(max-width:640px){#toolSpecificFields{grid-template-columns:1fr;padding:12px}}
