@@ -18,7 +18,7 @@ function setLanguage(language){
     if(value!==null){
       if(node.tagName==="INPUT"||node.tagName==="TEXTAREA")node.placeholder=value;
       else if(node.children.length===0)node.textContent=value;
-      else node.innerHTML=value;
+      else {var textNode=Array.prototype.slice.call(node.childNodes).find(function(child){return child.nodeType===3;});if(textNode)textNode.textContent=value;else node.innerHTML=value;}
     }
   });
   var button=byId("languageSwitch");button.querySelector("span").textContent=language==="hi"?"English":"हिन्दी";
