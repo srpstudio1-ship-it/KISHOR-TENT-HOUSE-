@@ -120,9 +120,10 @@ Deno.serve(async (request: Request) => {
   }
   input.push({ type: "user_input", content: message });
 
-  const preferredModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
-  const models = [...new Set([preferredModel, "gemini-3.8-flash", "gemini-3.5-flash-lite"] )];
-  let model = preferredModel;
+  const configuredModel = Deno.env.get("GEMINI_MODEL") || "";
+  // Start with the lower-latency model; the premium fallback can be busy at peak times.
+  const models = [...new Set(["gemini-3.5-flash-lite", configuredModel, "gemini-3.8-flash"].filter(Boolean))];
+  let model = models[0];
   let response: Response | null = null;
   let result: any = {};
 
@@ -140,7 +141,7 @@ Deno.serve(async (request: Request) => {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
         body: JSON.stringify(requestBody),
-        signal: AbortSignal.timeout(25000)
+        signal: AbortSignal.timeout(15000)
       });
     } catch (error) {
       console.error("Gemini network error:", error);
@@ -155,7 +156,7 @@ Deno.serve(async (request: Request) => {
     }
 
     console.error("Gemini API error:", response.status, JSON.stringify(result).slice(0, 800));
-    if (![429, 500, 502, 503, 504].includes(response.status)) break;
+    if ([401, 403].includes(response.status)) break;
   }
 
   if (!response || !response.ok) {
