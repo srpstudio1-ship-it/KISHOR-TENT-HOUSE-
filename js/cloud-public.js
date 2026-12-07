@@ -21,6 +21,30 @@ function galleryMessage(text){
 function signedUrl(path){
   return client.storage.from("public-gallery").createSignedUrl(path,3600);
 }
+async function loadHomeMedia(){
+  var track=el("homeMediaTrack");if(!track||!client)return;
+  try{
+    var result=await client.from("media_assets").select("id,caption,media_type,object_path,created_at").eq("is_published",true).order("created_at",{ascending:false}).limit(12);
+    if(result.error)throw result.error;
+    if(!result.data||!result.data.length)return;
+    var cards=[];
+    for(var i=0;i<result.data.length;i++){
+      var asset=result.data[i],signed=await signedUrl(asset.object_path);
+      if(signed.error)continue;
+      var card=document.createElement("button");card.type="button";card.className="home-media-card";
+      card.setAttribute("aria-label",(asset.media_type.indexOf("video/")===0?"Play video: ":"View photo: ")+(asset.caption||"Kishor Tent House media"));
+      var media;
+      if(asset.media_type.indexOf("video/")===0){media=document.createElement("video");media.muted=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",asset.caption||"Event video");}
+      else{media=document.createElement("img");media.loading="lazy";media.alt=asset.caption||"Kishor Tent House event photograph";}
+      media.src=signed.data.signedUrl;card.appendChild(media);
+      var label=document.createElement("span");label.className="home-media-label";label.textContent=asset.caption||(asset.media_type.indexOf("video/")===0?"PLAY VIDEO":"VIEW PHOTO");card.appendChild(label);
+      if(asset.media_type.indexOf("video/")===0){var play=document.createElement("span");play.className="home-media-play";play.innerHTML='<i class="fa-solid fa-play"></i>';card.appendChild(play);}
+      card.addEventListener("click",function(a,u){return function(){if(window.KTHSite&&window.KTHSite.openLightbox)window.KTHSite.openLightbox(u,a.media_type,a.caption);};}(asset,signed.data.signedUrl));
+      cards.push(card);
+    }
+    if(cards.length){track.replaceChildren.apply(track,cards);track.classList.add("has-live-media");var status=el("homeMediaStatus");if(status)status.textContent=cards.length+" latest published photos & videos";}
+  }catch(error){console.warn("Homepage media could not load:",error);}
+}
 async function loadGallery(filter){
   galleryFilter=filter||galleryFilter;
   if(!client){var fallbackGrid=el("galleryGrid");if(!fallbackGrid||!fallbackGrid.querySelector("[data-local-gallery]"))galleryMessage("The online gallery will appear here once the website database is connected.");return;}
@@ -91,9 +115,9 @@ window.KTHCloud={
  isConfigured:function(){return !!client;},
  submitBooking:submitBooking,
  checkBooking:checkBooking,
- loadGallery:loadGallery,
+ loadGallery:loadGallery,\n loadHomeMedia:loadHomeMedia,
  askGemini:askGemini
 };
-document.addEventListener("DOMContentLoaded",function(){loadGallery("all");});
+document.addEventListener("DOMContentLoaded",function(){loadGallery("all");loadHomeMedia();});
 })();
 
