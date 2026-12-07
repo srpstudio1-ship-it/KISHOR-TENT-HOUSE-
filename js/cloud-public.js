@@ -31,15 +31,15 @@ async function loadHomeMedia(){
     for(var i=0;i<result.data.length;i++){
       var asset=result.data[i],signed=await signedUrl(asset.object_path);
       if(signed.error)continue;
-      var card=document.createElement("button");card.type="button";card.className="home-media-card";
-      card.setAttribute("aria-label",(asset.media_type.indexOf("video/")===0?"Play video: ":"View photo: ")+(asset.caption||"Kishor Tent House media"));
+      var isVideo=asset.media_type.indexOf("video/")===0;
+      var card=document.createElement(isVideo?"div":"button");if(!isVideo)card.type="button";card.className="home-media-card"+(isVideo?" is-video":"");
+      card.setAttribute("aria-label",(isVideo?"Inline video: ":"View photo: ")+(asset.caption||"Kishor Tent House media"));
       var media;
-      if(asset.media_type.indexOf("video/")===0){media=document.createElement("video");media.muted=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",asset.caption||"Event video");}
+      if(isVideo){media=document.createElement("video");media.controls=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",asset.caption||"Event video");media.setAttribute("controlsList","nodownload");}
       else{media=document.createElement("img");media.loading="lazy";media.alt=asset.caption||"Kishor Tent House event photograph";}
       media.src=signed.data.signedUrl;card.appendChild(media);
-      var label=document.createElement("span");label.className="home-media-label";label.textContent=asset.caption||(asset.media_type.indexOf("video/")===0?"PLAY VIDEO":"VIEW PHOTO");card.appendChild(label);
-      if(asset.media_type.indexOf("video/")===0){var play=document.createElement("span");play.className="home-media-play";play.innerHTML='<i class="fa-solid fa-play"></i>';card.appendChild(play);}
-      card.addEventListener("click",function(a,u){return function(){if(window.KTHSite&&window.KTHSite.openLightbox)window.KTHSite.openLightbox(u,a.media_type,a.caption);};}(asset,signed.data.signedUrl));
+      var label=document.createElement("span");label.className="home-media-label";label.textContent=asset.caption||(isVideo?"PLAY VIDEO":"VIEW PHOTO");card.appendChild(label);
+      if(!isVideo)card.addEventListener("click",function(a,u){return function(){if(window.KTHSite&&window.KTHSite.openLightbox)window.KTHSite.openLightbox(u,a.media_type,a.caption);};}(asset,signed.data.signedUrl));
       cards.push(card);
     }
     if(cards.length){track.replaceChildren.apply(track,cards);track.classList.add("has-live-media");var status=el("homeMediaStatus");if(status)status.textContent=cards.length+" latest published photos & videos";}
