@@ -9,7 +9,10 @@ if(window.supabase&&cfg.url&&cfg.anonKey){
 function el(id){return document.getElementById(id);}
 function setStatus(id,text,error){var node=el(id);if(node){node.textContent=text||"";node.classList.toggle("error",!!error);}}
 function makeReference(){
-  var random=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase():Math.random().toString(36).slice(2,12).toUpperCase();
+  var bytes=new Uint8Array(12);
+  if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for(var i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+  var random=Array.from(bytes,function(value){return value.toString(16).padStart(2,"0");}).join("").toUpperCase();
   return "KTH-"+new Date().getFullYear()+"-"+random;
 }
 function galleryMessage(text){
