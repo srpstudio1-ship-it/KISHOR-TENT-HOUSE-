@@ -2,7 +2,7 @@
 
 ## Recommended static hosting: Firebase Hosting (Spark)
 
-This repository includes `firebase.json` for Firebase Hosting. Firebase's Spark plan offers no-cost static hosting quotas and does not require a payment method to start. Current published Firebase Hosting allowance is up to 10 GB of stored content and 360 MB/day of data transfer; quotas can change and service can be limited when quotas are exceeded. Check the official pages before deployment:
+This repository includes `firebase.json` for Firebase Hosting. Firebase's Spark plan offers no-cost static hosting quotas and does not require a payment method to start. Current published Firebase Hosting allowance is up to 10 GB of stored content and 10 GB/month of data transfer; quotas can change and service can be limited when quotas are exceeded. Check the official pages before deployment:
 - https://firebase.google.com/pricing
 - https://firebase.google.com/docs/hosting/usage-quotas-pricing
 
@@ -37,7 +37,7 @@ The site's owner console, cloud bookings, cloud gallery and Gemini assistant req
 2. Run `supabase/schema.sql` once in the Supabase SQL Editor.
 3. Create an owner user in Authentication → Users. Disable public signups.
 4. Run the owner-role SQL at the bottom of `supabase/schema.sql`, replacing `YOUR_OWNER_EMAIL` with that exact user email.
-5. Put only the project URL and anon/publishable key in `js/supabase-config.js`. Never put a service-role/secret key there.
+5. `js/supabase-config.js` already contains the supplied project URL and publishable key. A publishable key is intended for browser use; RLS policies are the security boundary. Never put a service-role/secret key there.
 6. Deploy `supabase/functions/gemini-chat/index.ts` as `gemini-chat` and set Edge Function secrets:
    - `GEMINI_API_KEY` = a newly issued Gemini API key
    - `AI_RATE_LIMIT_SALT` = a random secret of at least 32 characters
