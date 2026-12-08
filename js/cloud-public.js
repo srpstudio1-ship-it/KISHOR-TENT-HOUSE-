@@ -101,7 +101,8 @@ async function submitBooking(data){
   ].filter(Boolean).join("\n");
   var result=await client.from("bookings").insert({
     public_reference:reference,full_name:data.name,phone:data.phone,event_type:data.event,
-    event_date:data.date,requirements:requirements,status:"Waiting"
+    event_date:data.date,venue:data.venue||"",guest_range:data.guests||"",
+    customer_notes:data.notes||"",requirements:requirements,status:"Waiting"
   });
   if(result.error)throw result.error;
   return reference;
@@ -112,7 +113,7 @@ async function checkBooking(reference,phone){
   var result=await client.rpc("kth_public_booking_status",{p_reference:reference.trim(),p_phone:phone});
   if(result.error)throw result.error;
   if(!result.data||!result.data.length)return null;
-  return result.data[0];
+  return result.data;
 }
 async function askGemini(message,history){
   var unavailable="I’m temporarily unavailable. Please call or WhatsApp +91 98928 80155 and our team will help.";
