@@ -8,7 +8,7 @@ body{background:var(--kth-ivory)}
 .main-nav a{font-size:10px;letter-spacing:1px}
 .header-cta,.button-accent{background:linear-gradient(135deg,#9b3948,#5d172a);border-color:#8a2b3c}
 .hero{min-height:790px;height:min(900px,calc(100svh - 120px));background:#210d16}
-.hero-image{background-image:linear-gradient(90deg,rgba(27,8,17,.92),rgba(27,8,17,.58) 48%,rgba(27,8,17,.12)),url("https://weddingsutra.com/images/showman-events-tanisha-dev-thumb.jpg")!important;background-position:center 45%;background-size:cover}
+.hero-image{background-image:linear-gradient(90deg,rgba(27,8,17,.92),rgba(27,8,17,.58) 48%,rgba(27,8,17,.12)),url("https://cdn0.weddingwire.in/vendor/1731/3_2/960/jpeg/whatsapp-image-2022-11-26-at-7-27-23-pm_15_71731-166988818397624.jpeg")!important;background-position:center 45%;background-size:cover}
 .hero-vignette{background:linear-gradient(0deg,rgba(25,7,15,.55),transparent 42%)}
 .hero-content{max-width:1280px}
 .hero h1{font-size:clamp(58px,7.5vw,108px);max-width:780px}
@@ -34,8 +34,8 @@ body{background:var(--kth-ivory)}
 .contact-section{background:#210d16}
 .contact-photo{background-image:linear-gradient(90deg,rgba(31,8,17,.9),rgba(31,8,17,.38)),url("https://www.weddingsutra.com/images/wedding-images/desti_wed/saudamini-rushabh/saudamini-rushabh-img46.webp")!important;background-size:cover;background-position:center 48%}
 .site-footer{background:#1b0912}
-.gallery-page-hero,.enquiry-page-hero{background:linear-gradient(110deg,rgba(34,10,20,.97),rgba(75,21,41,.82)),url("https://cdn0.weddingwire.in/vendor/4110/3_2/1280/jpg/sai00273_15_124110-172025562045603.jpeg") center/cover}
-.gallery-page-hero:after,.enquiry-page-hero:after{background:linear-gradient(90deg,#2a101b 0%,rgba(42,16,27,.1) 100%),url("https://weddingsutra.com/images/wedding-images/real_wed/featured/neomi-rakshit/neomi-rakshit-img32.jpg") center/cover}
+.gallery-page-hero,.enquiry-page-hero{background:linear-gradient(110deg,rgba(34,10,20,.97),rgba(75,21,41,.82)),url("https://www.indianweddingplanners.in/content/images/Featured-Weddings/amitsanjana-mehendi3.jpg") center/cover}
+.gallery-page-hero:after,.enquiry-page-hero:after{background:linear-gradient(90deg,#2a101b 0%,rgba(42,16,27,.1) 100%),url("https://www.happiffie.com/hp-images/hyderabad-wedding-reception-venues-for-100-guests/img-3.jpeg") center/cover}
 .gallery-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .gallery-page-grid .gallery-item{min-height:300px;border:6px solid #fff;border-radius:4px}
 .gallery-page-grid .gallery-item-large{grid-row:span 2;min-height:620px}
