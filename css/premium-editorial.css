@@ -1,0 +1,94 @@
+/* KISHOR TENT HOUSE — Royal Indian Wedding Edition */
+:root{--kth-ink:#241019;--kth-wine:#641b2d;--kth-wine2:#8e3346;--kth-gold:#d8b477;--kth-cream:#fff8ee;--kth-sand:#f0e2d1;--kth-line:#e6d5c2;--kth-shadow:0 24px 70px rgba(44,13,27,.14)}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{background:var(--kth-cream);color:var(--kth-ink)}
+.announcement{background:linear-gradient(90deg,#210b16,#4d1728);border-bottom:1px solid rgba(216,180,119,.32)}
+.announcement-label{color:#f0d6a5}
+.site-header{background:rgba(255,248,238,.97);backdrop-filter:blur(18px);box-shadow:0 12px 38px rgba(36,16,25,.09)}
+.brand-logo{width:clamp(220px,24vw,325px);max-height:78px;object-fit:contain}
+.main-nav{border-top:1px solid var(--kth-line)}
+.main-nav a{font-size:10px;letter-spacing:1.15px;font-weight:800;text-transform:uppercase;transition:color .2s ease}
+.main-nav a:hover,.main-nav a[aria-current=page]{color:var(--kth-wine2)}
+.header-cta,.button-accent{background:linear-gradient(135deg,#a74a51,#641b2d);border:1px solid rgba(216,180,119,.65);box-shadow:0 12px 28px rgba(100,27,45,.2)}
+.hero{min-height:790px;height:min(920px,calc(100svh - 110px));background:#210d17;isolation:isolate;overflow:hidden}
+.hero-image{background-image:linear-gradient(90deg,rgba(27,8,17,.92),rgba(27,8,17,.58) 50%,rgba(27,8,17,.12)),url("https://weddingsutra.com/images/wedding-images/blog-images/aksshara-aman/aksshara-aman-01.jpg")!important;background-position:center 48%;background-size:cover;transform:scale(1.015)}
+.hero-vignette{background:linear-gradient(0deg,rgba(25,7,15,.68),transparent 45%)}
+.hero-frame{border:1px solid rgba(232,199,145,.4);inset:18px}
+.hero-content{max-width:1320px;padding-top:120px;padding-bottom:116px}
+.hero-overline{color:#f1d9ac;letter-spacing:3px}
+.hero h1{font-size:clamp(58px,7.6vw,112px);line-height:.96;letter-spacing:-3px;max-width:780px;text-shadow:0 8px 35px rgba(0,0,0,.2)}
+.hero h1 em{color:#e9c78e}
+.hero-description{max-width:550px;font-size:16px;line-height:1.9;color:#fff3e7}
+.button{border-radius:2px;letter-spacing:.2px}
+.hero-visual{width:min(43vw,590px);right:max(3.5vw,calc((100vw - 1320px)/2));top:13%;height:75%}
+.hero-visual figure{border:6px solid rgba(255,248,238,.96);box-shadow:0 30px 85px rgba(0,0,0,.34);overflow:hidden}
+.hero-visual img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+.hero-visual figure:hover img{transform:scale(1.05)}
+.hero-visual figcaption{background:rgba(37,11,22,.86);color:#f5dfb9;letter-spacing:2px}
+.hero-foot,.hero-image-caption{color:#f4dfbd}
+.intro-section{background:#fffaf3;padding-block:112px}
+.intro-index{color:var(--kth-wine2)}
+.intro-heading h2,.section-heading h2,.planning-head h2,.faq-intro h2,.approach-copy h2{font-size:clamp(39px,4.8vw,66px);line-height:1.06;letter-spacing:-1.8px}
+.intro-heading h2 em,.section-heading h2 em,.planning-head h2 em,.faq-intro h2 em{color:var(--kth-wine2)}
+.marquee-band{background:linear-gradient(90deg,#5b172a,#84283d,#5b172a);color:#f8e9cf;border-block:1px solid #c69b5e}
+.services-section{background:linear-gradient(180deg,#f4e9dc,#fff9f0)}
+.section-topline{color:#8e3042;border-color:#e2d0bc}
+.eyebrow{color:#a23c4c;letter-spacing:2.2px;font-weight:800}
+.section-heading{margin-bottom:52px}
+.service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:stretch}
+.service-card{background:#fffaf4;border:1px solid #ead9c7;border-radius:4px;overflow:hidden;box-shadow:0 16px 44px rgba(54,19,33,.08);transition:transform .35s ease,box-shadow .35s ease}
+.service-card:hover{transform:translateY(-8px);box-shadow:0 28px 65px rgba(54,19,33,.16)}
+.service-image,.service-card-tall .service-image{height:310px;overflow:hidden}
+.service-image img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.75,.25,1)}
+.service-card:hover .service-image img{transform:scale(1.06)}
+.service-image-number{background:#671b30;color:#fff2dc}
+.service-image-arrow{background:rgba(255,248,238,.94);color:#671b30}
+.service-photo-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 14px 0}
+.service-photo-strip img{height:96px;width:100%;object-fit:cover}
+.service-info{padding:24px 26px 30px}
+.service-kicker{color:#a77c42;letter-spacing:2px;font-size:9px;font-weight:900}
+.service-info h3{font-family:var(--serif);font-size:clamp(23px,2vw,29px);color:#341622;line-height:1.18}
+.service-info p{color:#77696a;line-height:1.85}
+.service-cta{color:#8e2c40;font-weight:900}
+.feature-section,.home-gallery-feature{background:#fffaf3}
+.home-gallery-grid{gap:17px}
+.home-gallery-grid a{border:5px solid #fff;box-shadow:0 16px 42px rgba(46,18,29,.13);overflow:hidden}
+.home-gallery-grid img{transition:transform .7s ease}
+.home-gallery-grid a:hover img{transform:scale(1.06)}
+.approach-section{background:linear-gradient(125deg,#240d18,#5b1a30);color:#fff5e8}
+.approach-section .eyebrow,.approach-section .section-topline{color:#e6c58f}
+.approach-section h2{color:#fff8ef}
+.approach-section h2 em{color:#e9c58a}
+.approach-copy>p,.approach-list p{color:#e8d8d0}
+.approach-list>div{border-color:rgba(255,255,255,.18)}
+.approach-visual img{border:8px solid rgba(255,255,255,.13);box-shadow:0 26px 65px rgba(0,0,0,.25)}
+.planning-section{background:#f4e8d9}
+.step-card{background:#fffaf3;border:1px solid #e7d6c4;box-shadow:0 14px 38px rgba(55,22,33,.07);border-radius:5px}
+.step-number,.step-card>i{color:#963447}
+.home-enquiry-feature{background:#fff7ed}
+.home-enquiry-card{background:linear-gradient(145deg,#781f35,#2c0d1b);color:#fff6e9;box-shadow:0 28px 70px rgba(62,17,33,.22);border:1px solid rgba(216,180,119,.35)}
+.home-enquiry-card p{color:#ead8d0}
+.faq-section{background:#fffaf3}
+.faq-list details{border-color:#e5d5c5}
+.faq-list summary{color:#341622}
+.contact-section{background:#210d17}
+.contact-photo{background-image:linear-gradient(90deg,rgba(31,8,17,.9),rgba(31,8,17,.32)),url("https://www.indianweddingplanners.in/content/images/Featured-Weddings/Nitya-Shivam-wedding2.jpg")!important;background-position:center 48%;background-size:cover}
+.site-footer{background:#1b0912;border-top:1px solid rgba(216,180,119,.35)}
+.gallery-page-hero,.enquiry-page-hero{background:linear-gradient(110deg,rgba(34,10,20,.96),rgba(75,21,41,.78)),url("https://shaandaar-cdn.b-cdn.net/posts/wp-import-69cf3ca7c57a2211057721-chatgpt-image-feb-10-2026-04-57-13-pm.png") center/cover}
+.gallery-page-hero:after,.enquiry-page-hero:after{background:linear-gradient(90deg,#2a101b 0%,rgba(42,16,27,.12) 100%),url("https://weddingsutra.com/images/wedding-images/blog-images/mandaps-2025/mandaps-img21.jpg") center/cover}
+.gallery-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gallery-page-grid .gallery-item{min-height:310px;border:6px solid #fff;border-radius:3px;box-shadow:0 18px 42px rgba(38,12,24,.1)}
+.gallery-page-grid .gallery-item-large{grid-row:span 2;min-height:640px}
+.gallery-page-grid .gallery-item img{width:100%;height:100%;object-fit:cover}
+.gallery-overlay{padding:24px;background:linear-gradient(0deg,rgba(31,8,17,.9),transparent 78%)}
+.gallery-overlay strong{font-family:var(--serif);font-size:22px}
+.enquiry-workspace{background:#f5eadc}
+.enquiry-layout{align-items:start}
+.booking-form-card{background:#fffaf3;box-shadow:0 24px 72px rgba(53,19,32,.14);border:1px solid #ead8c4;border-radius:5px}
+.form-card-heading h3{color:#321522}
+.form-field input,.form-field select,.form-field textarea{border-color:#ddcbb7;background:#fffdf9}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:#9b3b4b;box-shadow:0 0 0 3px rgba(155,59,75,.1)}
+.floating-whatsapp{box-shadow:0 12px 34px rgba(22,139,89,.3)}
+.assistant-panel{box-shadow:0 24px 75px rgba(30,9,18,.25)}
+@media(max-width:900px){.hero{min-height:740px}.hero-visual{width:48vw;right:1vw;opacity:.8}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-page-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.hero{min-height:760px;height:auto}.hero-visual{width:70vw;height:44%;right:-17vw;top:5%;opacity:.26}.hero-content{padding-top:104px;padding-bottom:110px}.hero h1{font-size:clamp(48px,12.5vw,72px);letter-spacing:-1.5px}.hero-description{max-width:95%;font-size:14px}.service-grid,.home-gallery-grid,.gallery-page-grid{grid-template-columns:1fr}.service-image,.service-card-tall .service-image{height:285px}.gallery-page-grid .gallery-item,.gallery-page-grid .gallery-item-large{grid-row:auto;min-height:290px}.gallery-page-grid .gallery-item img{height:290px}.service-photo-strip img{height:88px}.header-middle{display:none}.header-inner{grid-template-columns:1fr auto}.main-nav{gap:0}.brand-logo{width:clamp(190px,56vw,245px)}.hero-frame{inset:10px}}
