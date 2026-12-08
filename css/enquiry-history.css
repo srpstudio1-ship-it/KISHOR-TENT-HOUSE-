@@ -1,15 +1,15 @@
 .kth-enquiry-history{display:grid;gap:12px;margin-top:18px}
-.kth-enquiry-history>h3{font:600 24px/1.2 Georgia,serif;color:#f6e9d8;margin:0}
+.kth-enquiry-history>h3{font:600 24px/1.2 Georgia,serif;color:#d8b477;margin:0}
 .kth-enquiry-history>p{margin:0;color:inherit}
-.kth-enquiry-record{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:15px 17px;text-align:left;overflow-wrap:anywhere}
+.kth-enquiry-record{background:#fff8ee;color:#38232c;border:1px solid #e2cda9;border-radius:14px;padding:15px 17px;text-align:left;overflow-wrap:anywhere}
 .kth-enquiry-record.is-latest{border-color:#c7a36e;box-shadow:0 8px 28px rgba(0,0,0,.12)}
 .kth-enquiry-record-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 .kth-enquiry-record-head strong{font-size:13px;letter-spacing:.5px;color:inherit}
-.kth-enquiry-status{display:inline-flex;padding:4px 9px;border-radius:30px;background:rgba(198,161,104,.18);color:#e6c58f;font-size:10px;font-weight:800}
-.kth-enquiry-record p{margin:5px 0;font-size:12px;line-height:1.65;color:inherit}
-.kth-enquiry-record p b{color:#e6c58f}
-#bookingFormStatus .kth-enquiry-record{color:#fff}
-#bookingFormStatus .kth-enquiry-record p{color:#f3e9df}
+.kth-enquiry-status{display:inline-flex;padding:4px 9px;border-radius:30px;background:#efe0c9;color:#6c263e;font-size:10px;font-weight:800}
+.kth-enquiry-record p{margin:5px 0;font-size:12px;line-height:1.65;color:#57434a}
+.kth-enquiry-record p b{color:#7c263f}
+#bookingFormStatus .kth-enquiry-record{color:#38232c}
+#bookingFormStatus .kth-enquiry-record p{color:#57434a}
 #bookingFormStatus>strong{display:block;font-size:15px;color:#e6c58f}
 #bookingFormStatus>p{margin:7px 0 12px}
 @media(max-width:600px){.kth-enquiry-record{padding:12px}.kth-enquiry-record p{font-size:11px}}
