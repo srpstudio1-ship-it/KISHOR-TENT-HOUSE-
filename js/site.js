@@ -127,6 +127,13 @@ if(status){
  var next=document.createElement("p");next.textContent=(whatsappWindow&&!whatsappWindow.closed?"WhatsApp opened with your full enquiry. Tap Send in WhatsApp to deliver it.":"Open WhatsApp below and tap Send.")+" "+(emailSent?"Email notification sent.":"Email notification could not be confirmed; WhatsApp remains available.");status.appendChild(next);
  var saved={public_reference:reference,status:"Waiting",event_type:data.event,event_date:data.date,venue:data.venue,guest_range:data.guests,customer_notes:data.notes,created_at:new Date().toISOString()};
  status.appendChild(renderEnquiryRecordCard(saved,true));
+ try{
+  var allCustomerEvents=await window.KTHCloud.checkBooking(reference,data.phone);
+  if(allCustomerEvents&&allCustomerEvents.length>1){
+   var pastHeading=document.createElement("h3");pastHeading.textContent="Your previous event enquiries";status.appendChild(pastHeading);
+   allCustomerEvents.slice(1).forEach(function(item){status.appendChild(renderEnquiryRecordCard(item,false));});
+  }
+ }catch(historyError){console.warn("Past enquiry history could not be loaded:",historyError);}
  if(!whatsappWindow||whatsappWindow.closed)addWhatsAppLink(status,waDestination,"Open WhatsApp with full enquiry");
  if(!emailSent){var mailBody=["Reference: "+reference,"Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].join("\n");var mail=document.createElement("a");mail.href="mailto:kishoretenthouse1@gmail.com?subject="+encodeURIComponent("New Kishor Tent House enquiry "+reference)+"&body="+encodeURIComponent(mailBody);mail.className="form-fallback-link";mail.textContent="Email the enquiry instead";status.appendChild(document.createTextNode(" "));status.appendChild(mail);}
 }
