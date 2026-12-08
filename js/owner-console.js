@@ -302,21 +302,35 @@ Object.keys(names).forEach(function(key){[category,filter].forEach(function(sele
 }
 var selectedToolKey="";
 function renderFeatureGrid(){
-var root=el("featureGrid");if(!root)return;root.replaceChildren();
-groups.forEach(function(group){
-var section=document.createElement("section");section.className="feature-group";var heading=document.createElement("h2");heading.textContent=group.name;section.appendChild(heading);
+var root=el("featureGrid"),nav=el("toolCategoryNav");if(!root)return;root.replaceChildren();if(nav)nav.replaceChildren();
+groups.forEach(function(group,groupIndex){
+var section=document.createElement("section");section.className="feature-group";section.id="tool-group-"+groupIndex;
+var heading=document.createElement("h2");heading.textContent=group.name;section.appendChild(heading);
+if(nav){var jump=document.createElement("button");jump.type="button";jump.textContent=group.name+" · "+group.items.length;jump.addEventListener("click",function(){section.scrollIntoView({behavior:"smooth",block:"start"});nav.querySelectorAll("button").forEach(function(item){item.classList.toggle("active",item===jump);});});nav.appendChild(jump);}
 var grid=document.createElement("div");grid.className="feature-grid";
 group.items.forEach(function(item){
 var button=document.createElement("button");button.type="button";button.className="feature-card";button.dataset.toolKey=item[0];
 var number=Object.keys(names).indexOf(item[0])+1;
-var badge=document.createElement("span");badge.textContent="TOOL "+String(number).padStart(2,"0");var title=document.createElement("strong");title.textContent=item[1];var desc=document.createElement("small");desc.textContent=toolHelpHi[item[0]]||item[2];
-button.append(badge,title,desc);
-button.addEventListener("click",function(){selectedToolKey=item[0];document.querySelectorAll(".feature-card").forEach(function(card){card.classList.toggle("selected",card===button);});text("toolHelpTitle",item[1]);text("toolHelpSummary",item[2]);text("toolHelpHinglish",toolHelpHi[item[0]]||"Is tool mein zaroori details bharein aur Save button dabayein.");text("toolHelpSteps","1. 'Is tool ko use karein' par tap karein. 2. Record title aur dikhaye gaye fields bharein. 3. Save record dabayein. 4. All records mein jaakar edit, delete ya export karein.");el("toolHelpPanel").classList.remove("hidden");});
+var badge=document.createElement("span");badge.textContent="TOOL "+String(number).padStart(2,"0");
+var title=document.createElement("strong");title.textContent=item[1];
+var desc=document.createElement("small");desc.textContent=toolHelpHi[item[0]]||item[2];button.append(badge,title,desc);
+button.addEventListener("click",function(){
+selectedToolKey=item[0];document.querySelectorAll(".feature-card").forEach(function(card){card.classList.toggle("selected",card===button);});
+text("toolHelpTitle",item[1]);text("toolHelpSummary",item[2]);text("toolHelpHinglish",toolHelpHi[item[0]]||"Is tool mein zaroori details bharein aur Save button dabayein.");
+var fields=(toolFieldSchema[item[0]]||"Reference|Contact|Notes").split("|").join(", ");
+text("toolHelpSteps","Is tool ke fields: "+fields+". Step 1: 'Is tool ko use karein' dabayein. Step 2: Record title aur upar diye gaye relevant fields bharein. Step 3: Save record dabayein. Step 4: All records mein search, edit, delete aur export kar sakte hain. Har record cloud database mein admin login ke saath save hota hai.");
+el("toolHelpPanel").classList.remove("hidden");
+});
 grid.appendChild(button);
 });
 section.appendChild(grid);root.appendChild(section);
 });
-var open=el("toolHelpOpen");if(open)open.onclick=function(){if(!selectedToolKey)return;var key=selectedToolKey;el("recordForm").reset();el("recordEditId").value="";el("recordCategory").value=key;renderToolFields(key,{});el("saveRecordButton").textContent="Save "+names[key]+" record";message("recordsStatus",names[key]+": "+(toolHelpHi[key]||"Details bharein aur Save dabayein."));switchPage("records");el("recordTitle").focus();};
+var open=el("toolHelpOpen");if(open)open.onclick=function(){
+if(!selectedToolKey)return;var key=selectedToolKey;el("recordForm").reset();el("recordEditId").value="";el("recordCategory").value=key;renderToolFields(key,{});
+el("saveRecordButton").textContent="Save "+names[key]+" record";
+message("recordsStatus",names[key]+": "+(toolHelpHi[key]||"Details bharein aur Save dabayein."));
+switchPage("records");el("recordTitle").focus();
+};
 }
 function safeDetails(item){try{return JSON.stringify(item.details||{});}catch(e){return "";}}
 function startEdit(item){
