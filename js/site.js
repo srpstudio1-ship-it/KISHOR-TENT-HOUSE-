@@ -58,7 +58,7 @@ function registerScrollVideos(root){
       state.soundEnabled=scrollVideoSoundEnabled;
       video.muted=!scrollVideoSoundEnabled;
       var attempt=video.play();
-      if(attempt&&attempt.catch)attempt.catch(function(){video.muted=true;state.soundEnabled=false;refreshScrollVideoSoundControl();});
+      if(attempt&&attempt.catch)attempt.catch(function(){video.muted=true;state.soundEnabled=false;scrollVideoSoundEnabled=false;refreshScrollVideoSoundControl();});
      }
     }else{
      state.autoPausing=true;video.pause();state.autoPausing=false;
