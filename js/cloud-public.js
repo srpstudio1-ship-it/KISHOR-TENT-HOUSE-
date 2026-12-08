@@ -35,14 +35,14 @@ async function loadHomeMedia(){
       var card=document.createElement(isVideo?"div":"button");if(!isVideo)card.type="button";card.className="home-media-card"+(isVideo?" is-video":"");
       card.setAttribute("aria-label",(isVideo?"Inline video: ":"View photo: ")+(asset.caption||"Kishor Tent House media"));
       var media;
-      if(isVideo){media=document.createElement("video");media.controls=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",asset.caption||"Event video");media.setAttribute("controlsList","nodownload");}
+      if(isVideo){media=document.createElement("video");media.controls=true;media.muted=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",asset.caption||"Event video");media.setAttribute("controlsList","nodownload");}
       else{media=document.createElement("img");media.loading="lazy";media.alt=asset.caption||"Kishor Tent House event photograph";}
       media.src=signed.data.signedUrl;card.appendChild(media);
       var label=document.createElement("span");label.className="home-media-label";label.textContent=asset.caption||(isVideo?"PLAY VIDEO":"VIEW PHOTO");card.appendChild(label);
       if(!isVideo)card.addEventListener("click",function(a,u){return function(){if(window.KTHSite&&window.KTHSite.openLightbox)window.KTHSite.openLightbox(u,a.media_type,a.caption);};}(asset,signed.data.signedUrl));
       cards.push(card);
     }
-    if(cards.length){track.replaceChildren.apply(track,cards);track.classList.add("has-live-media");var status=el("homeMediaStatus");if(status)status.textContent=cards.length+" latest published photos & videos";}
+    if(cards.length){track.replaceChildren.apply(track,cards);track.classList.add("has-live-media");if(window.KTHSite&&window.KTHSite.registerScrollVideos)window.KTHSite.registerScrollVideos(track);var status=el("homeMediaStatus");if(status)status.textContent=cards.length+" latest published photos & videos";}
   }catch(error){console.warn("Homepage media could not load:",error);}
 }
 async function loadGallery(filter){
@@ -64,7 +64,7 @@ async function loadGallery(filter){
       var item=document.createElement("button");item.type="button";item.className="gallery-item";item.setAttribute("aria-label",asset.caption||"Open event media");
       var media;
       if((asset.media_type||"").indexOf("video/")===0){
-        media=document.createElement("video");media.muted=true;media.playsInline=true;media.preload="metadata";
+        media=document.createElement("video");media.muted=true;media.controls=true;media.playsInline=true;media.preload="metadata";media.loop=true;media.addEventListener("click",function(event){event.stopPropagation();});
         var play=document.createElement("span");play.className="gallery-video-mark";var playIcon=document.createElement("i");playIcon.className="fa-solid fa-play";play.appendChild(playIcon);item.appendChild(play);
       }else{media=document.createElement("img");media.loading="lazy";media.alt=asset.caption||"Kishor Tent House celebration";}
       media.src=url.data.signedUrl;item.appendChild(media);
@@ -74,7 +74,7 @@ async function loadGallery(filter){
       }(asset,url.data.signedUrl));
       grid.appendChild(item);
     }
-    if(!grid.children.length)galleryMessage("The gallery is temporarily unavailable.");
+    if(!grid.children.length)galleryMessage("The gallery is temporarily unavailable.");if(window.KTHSite&&window.KTHSite.registerScrollVideos)window.KTHSite.registerScrollVideos(grid);
   }catch(error){console.error("Gallery load failed:",error);if(!hasStaticFallback)galleryMessage("We could not load the gallery right now. Please try again later.");}
 }
 async function submitBooking(data){
