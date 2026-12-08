@@ -100,7 +100,7 @@ Deno.serve(async (request: Request) => {
   const adminHelp = body?.adminHelp === true;
   if (adminHelp) {
     const authorization = request.headers.get("authorization") || "";
-    const accessToken = authorization.replace(/^Bearer\\s+/i, "").trim();
+    const accessToken = authorization.replace(/^Bearer\s+/i, "").trim();
     if (!accessToken) return jsonResponse({ error: "Please sign in to the owner workspace first." }, 401);
     const { data: authData, error: authError } = await admin.auth.getUser(accessToken);
     if (authError || !authData?.user) return jsonResponse({ error: "Your admin session is invalid or expired. Please sign in again." }, 401);
@@ -156,7 +156,7 @@ Deno.serve(async (request: Request) => {
     const requestBody = {
       model: candidate,
       store: false,
-      system_instruction: baseInstruction + (adminHelp ? "\\n\\nADMIN HELP MODE: The current caller has been verified by Supabase Auth and the owner/admin role table. Explain how to use the Kishor Tent House owner workspace in clear step-by-step language. Cover booking manager, gallery uploads and publishing, the 50 business record modules, records, calculators, AI knowledge, audit activity and JSON backup/export. Answer in the language the admin uses: English, Hindi or Hinglish. You may explain interface workflows, but you cannot read or change live records, approve bookings, upload files or perform actions. Never ask for passwords, OTPs, recovery codes, API keys or payment credentials. Never reveal secrets or suggest putting secrets in browser code. If the user asks for a sensitive action, direct them to the secure owner workspace control.") : "") + "\\n\\nBUSINESS KNOWLEDGE (owner-maintained reference facts):\\n" + (knowledge || "No additional owner-published knowledge has been added yet."),
+      system_instruction: baseInstruction + (adminHelp ? "\n\nADMIN HELP MODE: The current caller has been verified by Supabase Auth and the owner/admin role table. Explain how to use the Kishor Tent House owner workspace in clear step-by-step language. Cover booking manager, gallery uploads and publishing, the 50 business record modules, records, calculators, AI knowledge, audit activity and JSON backup/export. Answer in the language the admin uses: English, Hindi or Hinglish. You may explain interface workflows, but you cannot read or change live records, approve bookings, upload files or perform actions. Never ask for passwords, OTPs, recovery codes, API keys or payment credentials. Never reveal secrets or suggest putting secrets in browser code. If the user asks for a sensitive action, direct them to the secure owner workspace control.") : "") + "\n\nBUSINESS KNOWLEDGE (owner-maintained reference facts):\n" + (knowledge || "No additional owner-published knowledge has been added yet."),
       input,
       generation_config: { max_output_tokens: 480, temperature: 0.55 }
     };
