@@ -128,7 +128,7 @@ if(status){
  var saved={public_reference:reference,status:"Waiting",event_type:data.event,event_date:data.date,venue:data.venue,guest_range:data.guests,customer_notes:data.notes,created_at:new Date().toISOString()};
  status.appendChild(renderEnquiryRecordCard(saved,true));
  if(!whatsappWindow||whatsappWindow.closed)addWhatsAppLink(status,waDestination,"Open WhatsApp with full enquiry");
- if(!emailSent){var mailBody=["Reference: "+reference,"Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].join("\\n");var mail=document.createElement("a");mail.href="mailto:kishoretenthouse1@gmail.com?subject="+encodeURIComponent("New Kishor Tent House enquiry "+reference)+"&body="+encodeURIComponent(mailBody);mail.className="form-fallback-link";mail.textContent="Email the enquiry instead";status.appendChild(document.createTextNode(" "));status.appendChild(mail);}
+ if(!emailSent){var mailBody=["Reference: "+reference,"Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].join("\n");var mail=document.createElement("a");mail.href="mailto:kishoretenthouse1@gmail.com?subject="+encodeURIComponent("New Kishor Tent House enquiry "+reference)+"&body="+encodeURIComponent(mailBody);mail.className="form-fallback-link";mail.textContent="Email the enquiry instead";status.appendChild(document.createTextNode(" "));status.appendChild(mail);}
 }
 form.reset();
 }catch(error){
@@ -152,7 +152,7 @@ function setupStatusForm(){
  var form=byId("statusForm");if(!form)return;
  form.addEventListener("submit",async function(event){
   event.preventDefault();if(!form.reportValidity())return;
-  var button=byId("statusSubmit"),result=byId("statusResult"),reference=byId("statusReference").value.trim(),phone=byId("statusPhone").value.replace(/\\D/g,"");
+  var button=byId("statusSubmit"),result=byId("statusResult"),reference=byId("statusReference").value.trim(),phone=byId("statusPhone").value.replace(/\D/g,"");
   button.disabled=true;result.replaceChildren();result.textContent="Aapki enquiry aur past event details check ho rahi hain...";
   try{
    var records=await window.KTHCloud.checkBooking(reference,phone);result.replaceChildren();
