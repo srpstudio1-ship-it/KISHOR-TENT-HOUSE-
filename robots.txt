@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /supabase/
-Sitemap: https://kishor-tent-house-7ce76.web.app/sitemap.xml
+Sitemap: https://srpstudio1-ship-it.github.io/KISHOR-TENT-HOUSE-/sitemap.xml
