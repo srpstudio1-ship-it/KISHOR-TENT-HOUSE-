@@ -122,3 +122,32 @@
  .section-pad{padding-top:82px;padding-bottom:82px}
 }
 @media(prefers-reduced-motion:reduce){.hero-image:before,.hero-image:after{animation:none;display:none}}
+
+
+/* 2026 premium portfolio refresh: richer service storytelling with multiple images per heading */
+.service-grid{align-items:start;gap:48px 26px}
+.service-card{position:relative;min-width:0}
+.service-card .service-image{display:block;overflow:hidden;background:#ded4c7}
+.service-card .service-image img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.75,.25,1),filter .5s}
+.service-card:hover .service-image img{transform:scale(1.045)}
+.service-photo-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.service-photo-strip img{width:100%;height:112px;object-fit:cover;display:block;border-radius:2px;filter:saturate(.92);transition:filter .3s,transform .35s}
+.service-card:hover .service-photo-strip img{filter:saturate(1.08)}
+.service-info{padding-top:22px}
+.service-kicker{letter-spacing:2px}
+.service-info h3{line-height:1.2}
+.service-info p{max-width:42ch}
+.home-gallery-grid a{overflow:hidden;background:#e6ddd1}
+.home-gallery-grid a img{transition:transform .8s cubic-bezier(.2,.75,.25,1),filter .5s}
+.home-gallery-grid a:hover img{transform:scale(1.045);filter:saturate(1.08)}
+.section-heading h2{letter-spacing:-1.5px}
+.announcement{letter-spacing:1.4px}
+@media(max-width:800px){
+ .service-grid{gap:34px 16px}
+ .service-photo-strip img{height:88px}
+}
+@media(max-width:520px){
+ .service-photo-strip{gap:6px;margin-top:7px}
+ .service-photo-strip img{height:78px}
+ .service-info{padding-top:17px}
+}
