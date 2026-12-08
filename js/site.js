@@ -122,12 +122,13 @@ try{
 var waDestination=whatsappUrl(data,reference);
 if(whatsappWindow&&!whatsappWindow.closed){whatsappWindow.location.href=waDestination;}
 if(status){
- status.textContent="Enquiry saved on the website. Reference: "+reference+". "+(emailSent?"Email notification sent. ":"Email delivery needs activation or retry. ")+(whatsappWindow&&!whatsappWindow.closed?"WhatsApp has opened with your full message. Tap Send there.":"Allow pop-ups or use the WhatsApp link below to send your full enquiry.");
+ status.replaceChildren();
+ var confirmation=document.createElement("strong");confirmation.textContent="Enquiry successfully saved · Reference: "+reference;status.appendChild(confirmation);
+ var next=document.createElement("p");next.textContent=(whatsappWindow&&!whatsappWindow.closed?"WhatsApp opened with your full enquiry. Tap Send in WhatsApp to deliver it.":"Open WhatsApp below and tap Send.")+" "+(emailSent?"Email notification sent.":"Email notification could not be confirmed; WhatsApp remains available.");status.appendChild(next);
+ var saved={public_reference:reference,status:"Waiting",event_type:data.event,event_date:data.date,venue:data.venue,guest_range:data.guests,customer_notes:data.notes,created_at:new Date().toISOString()};
+ status.appendChild(renderEnquiryRecordCard(saved,true));
  if(!whatsappWindow||whatsappWindow.closed)addWhatsAppLink(status,waDestination,"Open WhatsApp with full enquiry");
- if(!emailSent){
-  var mailBody=["Reference: "+reference,"Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].join("\\n");
-  var mail=document.createElement("a");mail.href="mailto:kishoretenthouse1@gmail.com?subject="+encodeURIComponent("New Kishor Tent House enquiry "+reference)+"&body="+encodeURIComponent(mailBody);mail.className="form-fallback-link";mail.textContent="Email the enquiry instead";status.appendChild(document.createTextNode(" "));status.appendChild(mail);
- }
+ if(!emailSent){var mailBody=["Reference: "+reference,"Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].join("\\n");var mail=document.createElement("a");mail.href="mailto:kishoretenthouse1@gmail.com?subject="+encodeURIComponent("New Kishor Tent House enquiry "+reference)+"&body="+encodeURIComponent(mailBody);mail.className="form-fallback-link";mail.textContent="Email the enquiry instead";status.appendChild(document.createTextNode(" "));status.appendChild(mail);}
 }
 form.reset();
 }catch(error){
@@ -138,7 +139,31 @@ if(status){status.className="form-status error";status.textContent=(error.messag
 finally{if(button){button.disabled=false;button.classList.remove("is-loading");}}
 });
 }
-function setupStatusForm(){var form=byId("statusForm");if(!form)return;form.addEventListener("submit",async function(event){event.preventDefault();if(!form.reportValidity())return;var button=byId("statusSubmit"),result=byId("statusResult");button.disabled=true;result.textContent="Checking your enquiry...";try{var data=await window.KTHCloud.checkBooking(byId("statusReference").value.trim(),byId("statusPhone").value.replace(/\D/g,""));if(!data){result.textContent="No matching enquiry was found. Check the reference and registered mobile number, or contact our team.";return;}var date=new Date(data.event_date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});result.textContent="Reference "+data.public_reference+" · "+data.status+" · "+data.event_type+" · "+date+". This is an enquiry status, not final booking confirmation.";}catch(error){result.textContent=error.message||"The status service is unavailable. Please contact our team."; }finally{button.disabled=false;}});}
+function formatEventDate(value){if(!value)return "Date not specified";var date=new Date(value+"T00:00:00");return isNaN(date.getTime())?value:date.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});}
+function renderEnquiryRecordCard(item,isLatest){
+ var card=document.createElement("article");card.className="kth-enquiry-record"+(isLatest?" is-latest":"");
+ var head=document.createElement("div");head.className="kth-enquiry-record-head";
+ var title=document.createElement("strong");title.textContent=item.public_reference||"Enquiry";
+ var badge=document.createElement("span");badge.className="kth-enquiry-status";badge.textContent=item.status||"Waiting";head.append(title,badge);card.appendChild(head);
+ [["Event",item.event_type||"Not specified"],["Date",formatEventDate(item.event_date)],["Venue",item.venue||"Not specified"],["Guests",item.guest_range||"Not specified"],["Requirements",item.customer_notes||item.requirements||"Not specified"],["Submitted",item.created_at?new Date(item.created_at).toLocaleString("en-IN"):""]].forEach(function(pair){if(!pair[1])return;var row=document.createElement("p"),label=document.createElement("b");label.textContent=pair[0]+": ";row.append(label,document.createTextNode(pair[1]));card.appendChild(row);});
+ return card;
+}
+function setupStatusForm(){
+ var form=byId("statusForm");if(!form)return;
+ form.addEventListener("submit",async function(event){
+  event.preventDefault();if(!form.reportValidity())return;
+  var button=byId("statusSubmit"),result=byId("statusResult"),reference=byId("statusReference").value.trim(),phone=byId("statusPhone").value.replace(/\\D/g,"");
+  button.disabled=true;result.replaceChildren();result.textContent="Aapki enquiry aur past event details check ho rahi hain...";
+  try{
+   var records=await window.KTHCloud.checkBooking(reference,phone);result.replaceChildren();
+   if(!records||!records.length){result.textContent="Is reference aur mobile number se koi enquiry nahi mili. Reference aur registered number check karein.";return;}
+   var heading=document.createElement("h3");heading.textContent="Aapki enquiry history · "+records.length+" record(s)";result.appendChild(heading);
+   var note=document.createElement("p");note.textContent="Latest enquiry aur isi mobile number se judi purani enquiries neeche dikh rahi hain.";result.appendChild(note);
+   records.forEach(function(item,index){result.appendChild(renderEnquiryRecordCard(item,index===0));});
+  }catch(error){result.textContent=error.message||"Enquiry history service abhi available nahi hai. Please team se contact karein.";}
+  finally{button.disabled=false;}
+ });
+}
 function setupGallery(){
 document.querySelectorAll("[data-local-gallery][data-static-image]").forEach(function(item){item.addEventListener("click",function(){openLightbox(item.getAttribute("data-static-image"),"image/",item.getAttribute("data-static-caption")||"");});});
 document.querySelectorAll("[data-gallery-filter]").forEach(function(button){button.addEventListener("click",function(){var filter=button.getAttribute("data-gallery-filter");document.querySelectorAll("[data-gallery-filter]").forEach(function(other){other.classList.toggle("active",other===button);});if(window.KTHCloud&&window.KTHCloud.isConfigured&&window.KTHCloud.isConfigured()){window.KTHCloud.loadGallery(filter);return;}var items=Array.prototype.slice.call(document.querySelectorAll("[data-local-gallery]"));var visible=0;items.forEach(function(item){var match=filter==="all"||item.getAttribute("data-media-kind")===filter;item.hidden=!match;if(match)visible++;});var grid=byId("galleryGrid"),empty=byId("galleryFilterEmpty");if(grid&&visible===0){if(!empty){empty=document.createElement("p");empty.id="galleryFilterEmpty";empty.className="gallery-filter-empty";grid.appendChild(empty);}empty.textContent="No videos have been published to this gallery yet.";empty.hidden=false;}else if(empty)empty.hidden=true;});});
