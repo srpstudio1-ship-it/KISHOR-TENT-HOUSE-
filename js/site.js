@@ -10,29 +10,70 @@ function setLanguage(language){var useHindi=language==="hi";document.documentEle
 
 var scrollVideoObserver=null;
 var scrollVideoStates=new WeakMap();
+var activeScrollVideo=null;
+var scrollVideoSoundControl=null;
+function refreshScrollVideoSoundControl(){
+ if(!scrollVideoSoundControl)return;
+ var state=activeScrollVideo&&scrollVideoStates.get(activeScrollVideo);
+ scrollVideoSoundControl.hidden=!(activeScrollVideo&&state&&state.visible);
+ if(state&&state.visible){
+  scrollVideoSoundControl.textContent=activeScrollVideo.muted?"Enable video sound":"Mute video sound";
+  scrollVideoSoundControl.setAttribute("aria-label",scrollVideoSoundControl.textContent);
+ }
+}
+function ensureScrollVideoSoundControl(){
+ if(scrollVideoSoundControl||!document.body)return;
+ scrollVideoSoundControl=document.createElement("button");
+ scrollVideoSoundControl.type="button";
+ scrollVideoSoundControl.id="kthVideoSoundControl";
+ scrollVideoSoundControl.className="kth-video-sound-control";
+ scrollVideoSoundControl.textContent="Enable video sound";
+ scrollVideoSoundControl.hidden=true;
+ scrollVideoSoundControl.addEventListener("click",function(){
+  var video=activeScrollVideo,state=video&&scrollVideoStates.get(video);
+  if(!video||!state||!state.visible)return;
+  video.muted=!video.muted;
+  state.soundEnabled=!video.muted;
+  if(!video.muted){
+   var attempt=video.play();
+   if(attempt&&attempt.catch)attempt.catch(function(){video.muted=true;state.soundEnabled=false;refreshScrollVideoSoundControl();});
+  }
+  refreshScrollVideoSoundControl();
+ });
+ document.body.appendChild(scrollVideoSoundControl);
+}
 function registerScrollVideos(root){
  if(!("IntersectionObserver" in window))return;
+ ensureScrollVideoSoundControl();
  if(!scrollVideoObserver){
   scrollVideoObserver=new IntersectionObserver(function(entries){
    entries.forEach(function(entry){
     var video=entry.target,state=scrollVideoStates.get(video);if(!state)return;
     state.visible=entry.isIntersecting;
     if(entry.isIntersecting){
-     if(!state.userPaused&&!document.hidden){video.muted=true;var attempt=video.play();if(attempt&&attempt.catch)attempt.catch(function(){});}
+     activeScrollVideo=video;
+     if(!state.userPaused&&!document.hidden){
+      video.muted=!state.soundEnabled;
+      var attempt=video.play();
+      if(attempt&&attempt.catch)attempt.catch(function(){video.muted=true;state.soundEnabled=false;refreshScrollVideoSoundControl();});
+     }
     }else{
      state.autoPausing=true;video.pause();state.autoPausing=false;
+     if(activeScrollVideo===video)activeScrollVideo=null;
     }
+    refreshScrollVideoSoundControl();
    });
   },{threshold:.55,rootMargin:"0px 0px -8% 0px"});
  }
  var scope=root||document;
  scope.querySelectorAll("video").forEach(function(video){
   if(scrollVideoStates.has(video))return;
-  var state={visible:false,userPaused:false,autoPausing:false};scrollVideoStates.set(video,state);
+  var state={visible:false,userPaused:false,autoPausing:false,soundEnabled:false};scrollVideoStates.set(video,state);
   video.muted=true;video.defaultMuted=true;video.playsInline=true;video.setAttribute("playsinline","");
   video.controls=true;video.setAttribute("aria-label",video.getAttribute("aria-label")||"Event video — use controls to pause or play");
   video.addEventListener("pause",function(){if(state.visible&&!state.autoPausing&&!video.ended)state.userPaused=true;});
   video.addEventListener("play",function(event){if(event.isTrusted)state.userPaused=false;});
+  video.addEventListener("volumechange",function(){state.soundEnabled=!video.muted;if(activeScrollVideo===video)refreshScrollVideoSoundControl();});
   video.addEventListener("ended",function(){state.userPaused=true;});
   scrollVideoObserver.observe(video);
  });
@@ -66,7 +107,7 @@ document.querySelectorAll("[data-gallery-filter]").forEach(function(button){butt
 function setupAssistant(){
 if(byId("assistantLauncher"))byId("assistantLauncher").addEventListener("click",function(){showAssistant(true);});
 if(byId("assistantClose"))byId("assistantClose").addEventListener("click",function(){showAssistant(false);});
-var form=byId("assistantForm");if(form)form.addEventListener("submit",async function(event){event.preventDefault();var input=byId("assistantInput"),message=input.value.trim();if(!message)return;addMessage(message,"user");input.value="";var send=byId("assistantSend"),typing=document.createElement("div");send.disabled=true;typing.className="assistant-typing";typing.textContent="Kishor AI is preparing a reply...";byId("assistantMessages").appendChild(typing);var history=window.KTHChatHistory||[];try{var reply=await window.KTHCloud.askGemini(message,history);addMessage(reply,"bot");history.push({role:"user",text:message},{role:"model",text:reply});window.KTHChatHistory=history.slice(-10);}catch(error){addMessage(error.message||"The AI assistant is not available. Please contact our team.","bot");}finally{typing.remove();send.disabled=false;input.focus();}});
+var form=byId("assistantForm");if(form)form.addEventListener("submit",async function(event){event.preventDefault();var input=byId("assistantInput"),message=input.value.trim();if(!message)return;addMessage(message,"user");input.value="";var history=window.KTHChatHistory||[];if(/^(hi+|hello+|hey+|namaste|namaskar|khamma ghani|good morning|good afternoon|good evening)( there)?[!. ]*$/i.test(message)){var greeting="Khamma Ghani! Welcome to Kishor Tent House. What are you planning — a wedding, engagement, reception or another celebration?";addMessage(greeting,"bot");history.push({role:"user",text:message},{role:"model",text:greeting});window.KTHChatHistory=history.slice(-10);return;}var send=byId("assistantSend"),typing=document.createElement("div");send.disabled=true;typing.className="assistant-typing";typing.textContent="Kishor AI is preparing a reply...";byId("assistantMessages").appendChild(typing);try{var reply=await window.KTHCloud.askGemini(message,history);addMessage(reply,"bot");history.push({role:"user",text:message},{role:"model",text:reply});window.KTHChatHistory=history.slice(-10);}catch(error){addMessage(error.message||"The AI assistant is not available. Please contact our team.","bot");}finally{typing.remove();send.disabled=false;input.focus();}});
 document.querySelectorAll("[data-ai-prompt]").forEach(function(button){button.addEventListener("click",function(){showAssistant(true);if(byId("assistantInput"))byId("assistantInput").value=button.getAttribute("data-ai-prompt");if(form)form.requestSubmit();});});
 }
 document.addEventListener("DOMContentLoaded",function(){
