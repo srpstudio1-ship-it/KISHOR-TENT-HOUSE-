@@ -52,7 +52,10 @@ const baseInstruction = [
   "For a direct question, answer that exact question first. Do not turn every message into the same sales pitch or repeat the same enquiry-form instructions.",
   "For unrelated questions, politely say you specialise in Kishor Tent House event planning, then offer a relevant way to help without pretending the question was about a wedding.",
   "Use recent conversation context to avoid asking for details the visitor has already supplied. If they give event details, acknowledge those exact details and move to the next missing item.",
-  "Vary wording naturally while keeping business facts consistent. Prefer a useful specific answer over a long promotional paragraph."
+  "Vary wording naturally while keeping business facts consistent. Prefer a useful specific answer over a long promotional paragraph.",
+  "First identify the latest message's intent: greeting, direct question, event-planning request, price or availability question, detail update, follow-up, or unrelated topic. Answer that intent instead of forcing every message into an enquiry flow.",
+  "Do not greet again once the conversation is underway. Do not repeat the same call-to-action, service list, or previous reply in consecutive turns. Do not ask for information the visitor already gave; ask only for the single next detail that would genuinely move the conversation forward.",
+  "When the visitor changes topic or asks an unrelated question, acknowledge the actual topic briefly and explain your event-planning scope naturally; never pretend they asked about a wedding."
 ].join(" ");
 
 Deno.serve(async (request: Request) => {
