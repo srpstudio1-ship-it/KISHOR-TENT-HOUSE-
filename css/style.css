@@ -77,3 +77,9 @@
 .footer-admin-link:hover{color:#e4cd9d}
 #lightboxContent video{display:block;width:min(100%,1100px);max-height:78vh;height:auto;object-fit:contain;background:#050505;border-radius:8px}
 @media(max-width:680px){.home-media-track>a,.home-media-track>.home-media-card{flex-basis:82%;height:225px;min-width:0}.home-media-controls{gap:8px;flex-wrap:wrap}.footer-admin-link{margin-left:0}}
+
+
+/* Accessibility and interaction polish — site-wide */
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+:target{scroll-margin-top:110px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
