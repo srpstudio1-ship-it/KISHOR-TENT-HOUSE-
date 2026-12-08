@@ -83,7 +83,7 @@ function registerScrollVideos(root){
 }
 window.KTHSite={openLightbox:openLightbox,closeLightbox:closeLightbox,setLanguage:setLanguage,registerScrollVideos:registerScrollVideos};
 function whatsappUrl(data,reference){var lines=["New Kishor Tent House event enquiry",reference?"Reference: "+reference:"","Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Event date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].filter(Boolean);return "https://wa.me/919892880155?text="+encodeURIComponent(lines.join("\n"));}
-function addWhatsAppLink(status,url,label){status.replaceChildren(document.createTextNode(" "));var link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.className="form-fallback-link";link.textContent=label;status.appendChild(link);}
+function addWhatsAppLink(status,url,label){status.appendChild(document.createTextNode(" "));var link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.className="form-fallback-link";link.textContent=label;status.appendChild(link);}
 function setupBookingForm(){
 var form=byId("publicBookingForm");if(!form)return;
 var date=byId("bookingDate");if(date){var now=new Date();date.min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}
