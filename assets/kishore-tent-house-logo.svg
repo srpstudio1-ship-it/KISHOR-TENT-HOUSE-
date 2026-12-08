@@ -1,25 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" role="img" aria-labelledby="title desc">
-<title id="title">Kishore Tent House</title><desc id="desc">Royal Indian wedding mandap emblem with gold and burgundy wordmark.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 220" role="img" aria-labelledby="title desc">
+<title id="title">Kishore Tent House</title>
+<desc id="desc">A custom royal Indian wedding mandap emblem in burgundy and antique gold, with Kishore Tent House wordmark.</desc>
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".35" stop-color="#d7a64d"/><stop offset=".7" stop-color="#9d6725"/><stop offset="1" stop-color="#f6d77c"/></linearGradient>
- <linearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#842b42"/><stop offset="1" stop-color="#350e20"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7e6b8"/><stop offset=".42" stop-color="#c99a50"/><stop offset="1" stop-color="#8e642f"/></linearGradient>
+ <linearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7d263d"/><stop offset="1" stop-color="#2a0d1b"/></linearGradient>
 </defs>
-<g transform="translate(14 9)">
- <path d="M22 177V91Q22 66 45 54L108 17l63 37q23 12 23 37v86" fill="none" stroke="url(#gold)" stroke-width="5"/>
- <path d="M37 177V97q0-19 17-29l54-32 54 32q17 10 17 29v80" fill="url(#wine)" stroke="url(#gold)" stroke-width="3"/>
- <path d="M49 177V105q0-12 13-20l46-28 46 28q13 8 13 20v72" fill="none" stroke="#e9c16c" stroke-width="2"/>
- <path d="M108 55V20m-9 10 9-18 9 18" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
- <path d="M67 177v-48q0-15 13-22l28-18 28 18q13 7 13 22v48" fill="#240b16" stroke="url(#gold)" stroke-width="2"/>
- <path d="M77 177v-42q0-10 10-16l21-14 21 14q10 6 10 16v42" fill="none" stroke="#d9ad59" stroke-width="2"/>
- <path d="M30 178h156" stroke="url(#gold)" stroke-width="5"/><path d="M40 187h136" stroke="#b9843b" stroke-width="1"/>
- <g fill="#f5d78b"><circle cx="49" cy="91" r="4"/><circle cx="167" cy="91" r="4"/><circle cx="108" cy="42" r="4"/></g>
- <path d="M90 114q18-19 36 0-18 21-36 0zm18-10v26" fill="none" stroke="#e6bd6d" stroke-width="2"/>
+<g transform="translate(12 8)">
+ <path d="M18 188V88Q18 62 42 48L112 8l70 40q24 14 24 40v100" fill="url(#wine)" stroke="url(#gold)" stroke-width="5"/>
+ <path d="M36 188V96q0-18 18-29l58-34 58 34q18 11 18 29v92" fill="none" stroke="#f2d69b" stroke-width="2.5"/>
+ <path d="M112 34V9m-10 13 10-18 10 18" fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M55 188v-62q0-15 14-24l43-27 43 27q14 9 14 24v62" fill="#260c19" stroke="url(#gold)" stroke-width="2.5"/>
+ <path d="M75 188v-47q0-10 9-16l28-18 28 18q9 6 9 16v47" fill="none" stroke="#d9b16b" stroke-width="2"/>
+ <path d="M25 190h174M39 199h146" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+ <path d="M47 91l-9 12m139-12 9 12M67 76l-6 9m102-9 6 9" stroke="#f1d59b" stroke-width="3" stroke-linecap="round"/>
+ <text x="112" y="157" text-anchor="middle" font-family="Georgia,serif" font-size="39" font-weight="bold" fill="#f5dfb2">K</text>
 </g>
-<g transform="translate(222 48)">
- <text x="0" y="76" fill="#641b2d" font-family="Georgia,serif" font-size="76" font-weight="bold" letter-spacing="1.5">KISHORE</text>
- <path d="M2 94H500" stroke="url(#gold)" stroke-width="3"/>
- <text x="4" y="137" fill="#9a6a2d" font-family="Georgia,serif" font-size="34" letter-spacing="9">TENT HOUSE</text>
- <text x="5" y="166" fill="#6d5b4a" font-family="Arial,sans-serif" font-size="12" font-weight="bold" letter-spacing="5">WEDDINGS  ·  EVENTS  ·  CELEBRATIONS</text>
- <path d="M0 183h500" stroke="#d6b36c" stroke-width="1"/>
- <path d="M245 190l8 8 8-8-8-8z" fill="#8b263e" stroke="url(#gold)" stroke-width="1.5"/>
-</g></svg>
+<g transform="translate(255 0)">
+ <text x="0" y="104" font-family="Georgia,'Times New Roman',serif" font-size="67" font-weight="700" letter-spacing="3" fill="#4a1528">KISHORE</text>
+ <path d="M3 123H500" stroke="url(#gold)" stroke-width="2"/>
+ <text x="4" y="166" font-family="Georgia,'Times New Roman',serif" font-size="35" letter-spacing="8" fill="#9a713e">TENT HOUSE</text>
+ <text x="6" y="195" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="4" fill="#745d51">WEDDINGS · EVENTS · CELEBRATIONS</text>
+</g>
+</svg>
