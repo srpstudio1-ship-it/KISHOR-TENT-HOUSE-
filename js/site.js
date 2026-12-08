@@ -7,7 +7,37 @@ function showAssistant(open){var panel=byId("assistantPanel"),launcher=byId("ass
 function openLightbox(url,type,caption){var root=byId("galleryLightbox"),holder=byId("lightboxContent");if(!root||!holder)return;holder.replaceChildren();var media;if((type||"").indexOf("video/")===0){media=document.createElement("video");media.controls=true;media.autoplay=true;media.playsInline=true;}else{media=document.createElement("img");media.alt=caption||"Kishor Tent House gallery";}media.src=url;holder.appendChild(media);if(byId("lightboxCaption"))byId("lightboxCaption").textContent=caption||"";root.classList.add("open");root.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
 function closeLightbox(){var root=byId("galleryLightbox");if(!root)return;root.classList.remove("open");root.setAttribute("aria-hidden","true");var video=root.querySelector("video");if(video)video.pause();if(byId("lightboxContent"))byId("lightboxContent").replaceChildren();document.body.style.overflow="";}
 function setLanguage(language){var useHindi=language==="hi";document.documentElement.lang=useHindi?"hi":"en";document.querySelectorAll("[data-en][data-hi]").forEach(function(node){var value=node.getAttribute(useHindi?"data-hi":"data-en");if(value===null)return;if(node.tagName==="INPUT"||node.tagName==="TEXTAREA")node.placeholder=value;else if(value.indexOf("<")>=0)node.innerHTML=value;else safeText(node,value);});var button=byId("languageSwitch");if(button){var label=button.querySelector("span");if(label)label.textContent=useHindi?"English":"हिन्दी";}}
-window.KTHSite={openLightbox:openLightbox,closeLightbox:closeLightbox,setLanguage:setLanguage};
+
+var scrollVideoObserver=null;
+var scrollVideoStates=new WeakMap();
+function registerScrollVideos(root){
+ if(!("IntersectionObserver" in window))return;
+ if(!scrollVideoObserver){
+  scrollVideoObserver=new IntersectionObserver(function(entries){
+   entries.forEach(function(entry){
+    var video=entry.target,state=scrollVideoStates.get(video);if(!state)return;
+    state.visible=entry.isIntersecting;
+    if(entry.isIntersecting){
+     if(!state.userPaused&&!document.hidden){video.muted=true;var attempt=video.play();if(attempt&&attempt.catch)attempt.catch(function(){});}
+    }else{
+     state.autoPausing=true;video.pause();state.autoPausing=false;
+    }
+   });
+  },{threshold:.55,rootMargin:"0px 0px -8% 0px"});
+ }
+ var scope=root||document;
+ scope.querySelectorAll("video").forEach(function(video){
+  if(scrollVideoStates.has(video))return;
+  var state={visible:false,userPaused:false,autoPausing:false};scrollVideoStates.set(video,state);
+  video.muted=true;video.defaultMuted=true;video.playsInline=true;video.setAttribute("playsinline","");
+  video.controls=true;video.setAttribute("aria-label",video.getAttribute("aria-label")||"Event video — use controls to pause or play");
+  video.addEventListener("pause",function(){if(state.visible&&!state.autoPausing&&!video.ended)state.userPaused=true;});
+  video.addEventListener("play",function(event){if(event.isTrusted)state.userPaused=false;});
+  video.addEventListener("ended",function(){state.userPaused=true;});
+  scrollVideoObserver.observe(video);
+ });
+}
+window.KTHSite={openLightbox:openLightbox,closeLightbox:closeLightbox,setLanguage:setLanguage,registerScrollVideos:registerScrollVideos};
 function whatsappUrl(data,reference){var lines=["New Kishor Tent House event enquiry",reference?"Reference: "+reference:"","Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Event date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].filter(Boolean);return "https://wa.me/919892880155?text="+encodeURIComponent(lines.join("\n"));}
 function addWhatsAppLink(status,url,label){status.replaceChildren(document.createTextNode(" "));var link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.className="form-fallback-link";link.textContent=label;status.appendChild(link);}
 function setupBookingForm(){
@@ -46,7 +76,7 @@ if(byId("languageSwitch"))byId("languageSwitch").addEventListener("click",functi
 if(byId("closeAnnouncement"))byId("closeAnnouncement").addEventListener("click",function(){var bar=byId("announcementBar");if(bar)bar.remove();});
 if(byId("currentYear"))byId("currentYear").textContent=new Date().getFullYear();
 if(byId("backToTop")){window.addEventListener("scroll",function(){byId("backToTop").classList.toggle("visible",window.scrollY>600);},{passive:true});byId("backToTop").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});}
-setupBookingForm();setupStatusForm();setupGallery();setupAssistant();
+setupBookingForm();setupStatusForm();setupGallery();setupAssistant();registerScrollVideos(document);
 var homeTrack=byId("homeMediaTrack");if(homeTrack){["homeMediaPrev","homeMediaNext"].forEach(function(id){var button=byId(id);if(button)button.addEventListener("click",function(){var distance=Math.max(240,Math.round(homeTrack.clientWidth*.75));homeTrack.scrollBy({left:id==="homeMediaNext"?distance:-distance,behavior:"smooth"});});});}
 if(byId("galleryLightbox")){byId("galleryLightbox").addEventListener("click",function(event){if(event.target===byId("galleryLightbox"))closeLightbox();});if(byId("lightboxClose"))byId("lightboxClose").addEventListener("click",closeLightbox);}
 document.addEventListener("keydown",function(event){if(event.key==="Escape"){closeLightbox();showAssistant(false);}});
