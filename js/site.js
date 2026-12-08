@@ -12,6 +12,7 @@ var scrollVideoObserver=null;
 var scrollVideoStates=new WeakMap();
 var activeScrollVideo=null;
 var scrollVideoSoundControl=null;
+var scrollVideoSoundEnabled=false;
 function refreshScrollVideoSoundControl(){
  if(!scrollVideoSoundControl)return;
  var state=activeScrollVideo&&scrollVideoStates.get(activeScrollVideo);
@@ -34,9 +35,10 @@ function ensureScrollVideoSoundControl(){
   if(!video||!state||!state.visible)return;
   video.muted=!video.muted;
   state.soundEnabled=!video.muted;
+  scrollVideoSoundEnabled=state.soundEnabled;
   if(!video.muted){
    var attempt=video.play();
-   if(attempt&&attempt.catch)attempt.catch(function(){video.muted=true;state.soundEnabled=false;refreshScrollVideoSoundControl();});
+   if(attempt&&attempt.catch)attempt.catch(function(){video.muted=true;state.soundEnabled=false;scrollVideoSoundEnabled=false;refreshScrollVideoSoundControl();});
   }
   refreshScrollVideoSoundControl();
  });
@@ -53,7 +55,8 @@ function registerScrollVideos(root){
     if(entry.isIntersecting){
      activeScrollVideo=video;
      if(!state.userPaused&&!document.hidden){
-      video.muted=!state.soundEnabled;
+      state.soundEnabled=scrollVideoSoundEnabled;
+      video.muted=!scrollVideoSoundEnabled;
       var attempt=video.play();
       if(attempt&&attempt.catch)attempt.catch(function(){video.muted=true;state.soundEnabled=false;refreshScrollVideoSoundControl();});
      }
@@ -73,7 +76,7 @@ function registerScrollVideos(root){
   video.controls=true;video.setAttribute("aria-label",video.getAttribute("aria-label")||"Event video — use controls to pause or play");
   video.addEventListener("pause",function(){if(state.visible&&!state.autoPausing&&!video.ended)state.userPaused=true;});
   video.addEventListener("play",function(event){if(event.isTrusted)state.userPaused=false;});
-  video.addEventListener("volumechange",function(){state.soundEnabled=!video.muted;if(activeScrollVideo===video)refreshScrollVideoSoundControl();});
+  video.addEventListener("volumechange",function(){state.soundEnabled=!video.muted;scrollVideoSoundEnabled=state.soundEnabled;if(activeScrollVideo===video)refreshScrollVideoSoundControl();});
   video.addEventListener("ended",function(){state.userPaused=true;});
   scrollVideoObserver.observe(video);
  });
