@@ -63,6 +63,58 @@ var groups=[
 ["team_operations","Team operations & handover notes","Record internal coordination and shift handovers."]
 ]}
 ];
+var toolHelpHi={
+client_crm:"Client ke naam, mobile, lead source aur follow-up details yahan save karein. Naya lead aaye to ek record banayein aur next follow-up date note karein.",
+event_calendar:"Har event ki date, venue aur timing add karein. Calendar record se event schedule track karein.",
+date_blocks:"Jis date par availability check ya hold lagana ho, reason ke saath block record banayein.",
+event_checklists:"Setup ke har kaam ko alag checklist item banayein. Responsible person aur due date bhar kar completion update karein.",
+event_tasks:"Team ke task, owner, priority aur due date add karein. Kaam poora hone par status update karein.",
+client_preferences:"Customer ki theme, colour choice aur decoration requests note karein, taaki planning mein wahi preferences follow hon.",
+guest_planner:"Adults, children aur VIP guest count enter karein. Isse seating aur catering estimate banane mein madad milegi.",
+venue_surveys:"Venue measurements, power access aur entry details save karein. Site visit ke baad notes update karein.",
+event_timelines:"Event ke milestones aur start/end time add karein. Har stage ka responsible person bhi likhein.",
+booking_notes:"Booking reference ke saath preparation notes aur follow-up date save karein.",
+quote_register:"Customer ke liye quotation number, validity aur tax rate record karein. Har revision ko alag record mein note karein.",
+quote_items:"Quotation number ke saath service, quantity aur unit price enter karein. Har line item alag save karein.",
+invoice_register:"Invoice number, customer, GSTIN aur tax rate record karein. Final invoice details verify karke hi save karein.",
+payment_ledger:"Invoice reference, payment mode aur transaction reference ke saath received payment note karein.",
+advance_register:"Booking reference ke against advance amount, date aur payment mode enter karein.",
+outstanding_dues:"Customer ka pending amount, invoice aur follow-up status record karein. Payment milne par status update karein.",
+receipt_register:"Receipt number, payer, amount/payment mode aur date enter karke receipt record maintain karein.",
+expense_register:"Business expense ki category, vendor aur bill reference add karein. Har kharch ka alag record rakhein.",
+vendor_bills:"Supplier ka bill number, due date aur payment status record karein.",
+discount_records:"Requested discount, reason aur approver ka naam add karein. Approval ke baad hi final discount record rakhein.",
+inventory_catalog:"Har item ka SKU, unit, available quantity aur reorder level enter karein. Stock list yahin maintain hoti hai.",
+stock_inward:"Naya stock aane par SKU, received quantity, supplier aur date add karein.",
+stock_outward:"Event ke liye nikala gaya stock, quantity aur event reference record karein. Return date bhi likhein.",
+event_allocations:"Event reference ke saath har allocated item aur quantity save karein, taaki pata rahe kis event ko kya diya.",
+returns_damage:"Returned, damaged aur missing quantity enter karein. Return inspection ke baad record update karein.",
+stock_valuation:"SKU, quantity aur unit cost bhar kar stock ki estimated value aur valuation date record karein.",
+furniture_stock:"Chairs, tables, sofas jaise furniture ki quantity, condition aur storage location update karein.",
+tent_stock:"Tent/canopy type, quantity, dimensions aur condition record karein. Repair ya shortage ho to details update karein.",
+decor_stock:"Decor aur floral items ki quantity, condition aur storage location maintain karein.",
+lighting_stock:"Light aur sound equipment, quantity, power rating aur condition record karein.",
+vendor_directory:"Supplier contact person, phone, email aur service type save karein.",
+vendor_quotes:"Alag vendors ke quotation reference, amount aur validity record karke compare karein.",
+purchase_orders:"Purchase order number, vendor, expected delivery aur order status track karein.",
+vendor_payments:"Vendor invoice ke against paid amount aur payment date record karein.",
+staff_directory:"Staff ka naam, phone, role aur zaroori work contact details maintain karein.",
+staff_attendance:"Staff ki attendance date, shift aur present/absent status enter karein.",
+staff_assignments:"Event reference ke saath staff member, duty aur reporting time assign karein.",
+payroll_estimates:"Staff ke work days aur daily wage ke basis par estimated payment note karein.",
+vehicle_register:"Vehicle number, type, capacity aur fitness expiry record karein.",
+driver_schedule:"Driver, vehicle, event reference aur trip time add karke transport schedule banayein.",
+service_catalog:"Available services ka naam, description, starting price aur active status update karein.",
+rate_cards:"Package name, included services, rate aur validity date record karein. Rate confirm hone par hi publish karein.",
+promotion_register:"Offer code, discount aur start/end date add karein. Sirf approved offers ka record rakhein.",
+feedback_register:"Customer feedback, rating aur date save karein. Publish karne se pehle customer permission confirm karein.",
+contract_register:"Contract reference, client, signed date aur document link record karein.",
+faq_library:"Customer ke common question aur verified answer add karein. Language aur publish status bhi select karein.",
+media_notes:"Photo/video filename, caption, category aur publish date note karke gallery content organize karein.",
+ai_training_notes:"AI ke liye topic, verified source aur review date add karein. Sirf checked information approval ke baad use karein.",
+maintenance_log:"Equipment issue, repair cost aur completion date record karein. Service ke baad status update karein.",
+team_operations:"Shift handover, team member aur next action note karein, taaki agla person kaam continue kar sake."
+};
 var names={};groups.forEach(function(group){group.items.forEach(function(item){names[item[0]]=item[1];});});
 var toolFieldSchema={"client_crm":"Customer name|Phone|Email|Lead source|Next follow-up","event_calendar":"Client name|Venue|Start time|End time","date_blocks":"Date|Reason|Notes","event_checklists":"Checklist item|Assigned to|Due date|Completed","event_tasks":"Task owner|Due date|Priority|Completion date","client_preferences":"Client name|Theme|Colour palette|Special requests","guest_planner":"Adults|Children|VIP guests|Seating style","venue_surveys":"Venue contact|Dimensions|Power access|Access notes","event_timelines":"Milestone|Start time|End time|Responsible person","booking_notes":"Booking reference|Client|Note type|Follow-up date","quote_register":"Quote number|Client|Valid until|Tax rate","quote_items":"Quote number|Service|Quantity|Unit price","invoice_register":"Invoice number|Customer|GSTIN|Tax rate","payment_ledger":"Invoice reference|Payment mode|Transaction reference|Due date","advance_register":"Booking reference|Amount received|Payment date|Payment mode","outstanding_dues":"Customer|Invoice reference|Due date|Follow-up status","receipt_register":"Receipt number|Payer|Payment mode|Payment date","expense_register":"Expense category|Vendor|Payment mode|Bill reference","vendor_bills":"Vendor|Bill number|Due date|Payment status","discount_records":"Customer|Requested discount|Approved by|Reason","inventory_catalog":"SKU|Unit|Available quantity|Reorder level","stock_inward":"SKU|Quantity received|Supplier|Received date","stock_outward":"SKU|Quantity issued|Event reference|Return date","event_allocations":"Event reference|SKU|Allocated quantity|Return due date","returns_damage":"SKU|Returned quantity|Damaged quantity|Missing quantity","stock_valuation":"SKU|Quantity|Unit cost|Valuation date","furniture_stock":"Furniture type|Available quantity|Condition|Storage location","tent_stock":"Tent type|Available quantity|Dimensions|Condition","decor_stock":"Decor item|Available quantity|Condition|Storage location","lighting_stock":"Equipment|Available quantity|Power rating|Condition","vendor_directory":"Contact person|Phone|Email|Service type","vendor_quotes":"Vendor|Quote reference|Quoted amount|Valid until","purchase_orders":"Purchase order number|Vendor|Expected delivery|Order status","vendor_payments":"Vendor|Invoice reference|Amount paid|Payment date","staff_directory":"Staff name|Phone|Role|Emergency contact","staff_attendance":"Staff name|Attendance date|Shift|Attendance status","staff_assignments":"Event reference|Staff name|Duty|Reporting time","payroll_estimates":"Staff name|Work days|Daily wage|Payment status","vehicle_register":"Vehicle number|Vehicle type|Capacity|Fitness expiry","driver_schedule":"Driver name|Vehicle number|Event reference|Trip time","service_catalog":"Service name|Description|Active status|Starting price","rate_cards":"Package name|Service inclusions|Rate|Valid until","promotion_register":"Offer code|Discount|Start date|End date","feedback_register":"Customer|Rating|Feedback date|Permission to publish","contract_register":"Contract reference|Client|Signed date|Document link","faq_library":"Question|Answer|Language|Published status","media_notes":"Media filename|Caption|Category|Publication date","ai_training_notes":"Topic|Verified source|Review date|Approval status","maintenance_log":"Equipment|Issue|Repair cost|Completion date","team_operations":"Team member|Shift|Handover note|Next action"};
 function fieldInputType(label){
@@ -248,21 +300,23 @@ var first=document.createElement("option");first.value="";first.textContent="Cho
 var all=document.createElement("option");all.value="";all.textContent="All tool categories";filter.appendChild(all);
 Object.keys(names).forEach(function(key){[category,filter].forEach(function(select){var option=document.createElement("option");option.value=key;option.textContent=names[key];select.appendChild(option);});});
 }
+var selectedToolKey="";
 function renderFeatureGrid(){
 var root=el("featureGrid");if(!root)return;root.replaceChildren();
 groups.forEach(function(group){
 var section=document.createElement("section");section.className="feature-group";var heading=document.createElement("h2");heading.textContent=group.name;section.appendChild(heading);
 var grid=document.createElement("div");grid.className="feature-grid";
 group.items.forEach(function(item){
-var button=document.createElement("button");button.type="button";button.className="feature-card";
+var button=document.createElement("button");button.type="button";button.className="feature-card";button.dataset.toolKey=item[0];
 var number=Object.keys(names).indexOf(item[0])+1;
-var badge=document.createElement("span");badge.textContent="WORKSPACE "+String(number).padStart(2,"0");var title=document.createElement("strong");title.textContent=item[1];var desc=document.createElement("small");desc.textContent=item[2];
+var badge=document.createElement("span");badge.textContent="TOOL "+String(number).padStart(2,"0");var title=document.createElement("strong");title.textContent=item[1];var desc=document.createElement("small");desc.textContent=toolHelpHi[item[0]]||item[2];
 button.append(badge,title,desc);
-button.addEventListener("click",function(){el("recordForm").reset();el("recordEditId").value="";el("recordCategory").value=item[0];renderToolFields(item[0],{});el("saveRecordButton").textContent="Save "+item[1]+" record";message("recordsStatus",item[1]+": "+item[2]);switchPage("records");el("recordTitle").focus();});
+button.addEventListener("click",function(){selectedToolKey=item[0];document.querySelectorAll(".feature-card").forEach(function(card){card.classList.toggle("selected",card===button);});text("toolHelpTitle",item[1]);text("toolHelpSummary",item[2]);text("toolHelpHinglish",toolHelpHi[item[0]]||"Is tool mein zaroori details bharein aur Save button dabayein.");text("toolHelpSteps","1. 'Is tool ko use karein' par tap karein. 2. Record title aur dikhaye gaye fields bharein. 3. Save record dabayein. 4. All records mein jaakar edit, delete ya export karein.");el("toolHelpPanel").classList.remove("hidden");});
 grid.appendChild(button);
 });
 section.appendChild(grid);root.appendChild(section);
 });
+var open=el("toolHelpOpen");if(open)open.onclick=function(){if(!selectedToolKey)return;var key=selectedToolKey;el("recordForm").reset();el("recordEditId").value="";el("recordCategory").value=key;renderToolFields(key,{});el("saveRecordButton").textContent="Save "+names[key]+" record";message("recordsStatus",names[key]+": "+(toolHelpHi[key]||"Details bharein aur Save dabayein."));switchPage("records");el("recordTitle").focus();};
 }
 function safeDetails(item){try{return JSON.stringify(item.details||{});}catch(e){return "";}}
 function startEdit(item){
