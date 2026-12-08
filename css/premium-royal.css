@@ -68,3 +68,7 @@ body{background:var(--kth-ivory)}
  .header-inner{grid-template-columns:1fr auto}
  .main-nav{gap:0}
 }
+
+/* Custom Kishore Tent House royal mandap logo */
+.brand{gap:0;min-width:0}.brand-logo{display:block;width:clamp(205px,23vw,310px);height:auto;max-height:74px;object-fit:contain;object-position:left center}.site-footer .brand-logo{filter:brightness(0) invert(1);opacity:.94}
+@media(max-width:640px){.brand-logo{width:clamp(185px,58vw,245px);max-height:62px}}
