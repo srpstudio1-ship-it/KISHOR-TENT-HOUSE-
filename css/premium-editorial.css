@@ -11,7 +11,7 @@ body{background:var(--kth-cream);color:var(--kth-ink)}
 .main-nav a:hover,.main-nav a[aria-current=page]{color:var(--kth-wine2)}
 .header-cta,.button-accent{background:linear-gradient(135deg,#a74a51,#641b2d);border:1px solid rgba(216,180,119,.65);box-shadow:0 12px 28px rgba(100,27,45,.2)}
 .hero{min-height:790px;height:min(920px,calc(100svh - 110px));background:#210d17;isolation:isolate;overflow:hidden}
-.hero-image{background-image:linear-gradient(90deg,rgba(27,8,17,.92),rgba(27,8,17,.58) 50%,rgba(27,8,17,.12)),url("https://weddingsutra.com/images/wedding-images/blog-images/aksshara-aman/aksshara-aman-01.jpg")!important;background-position:center 48%;background-size:cover;transform:scale(1.015)}
+.hero-image{background-image:linear-gradient(90deg,rgba(27,8,17,.92),rgba(27,8,17,.58) 50%,rgba(27,8,17,.12)),url("https://image.wedmegood.com/resized/720X/uploads/member/10124/1739098835_WhatsApp_Image_2024_12_16_at_11.04.45_AM.jpeg")!important;background-position:center 48%;background-size:cover;transform:scale(1.015)}
 .hero-vignette{background:linear-gradient(0deg,rgba(25,7,15,.68),transparent 45%)}
 .hero-frame{border:1px solid rgba(232,199,145,.4);inset:18px}
 .hero-content{max-width:1320px;padding-top:120px;padding-bottom:116px}
@@ -72,10 +72,10 @@ body{background:var(--kth-cream);color:var(--kth-ink)}
 .faq-list details{border-color:#e5d5c5}
 .faq-list summary{color:#341622}
 .contact-section{background:#210d17}
-.contact-photo{background-image:linear-gradient(90deg,rgba(31,8,17,.9),rgba(31,8,17,.32)),url("https://www.indianweddingplanners.in/content/images/Featured-Weddings/Nitya-Shivam-wedding2.jpg")!important;background-position:center 48%;background-size:cover}
+.contact-photo{background-image:linear-gradient(90deg,rgba(31,8,17,.9),rgba(31,8,17,.32)),url("https://www.weddingsutra.com/images/wedding-images/desti_wed/saudamini-rushabh/saudamini-rushabh-img46.webp")!important;background-position:center 48%;background-size:cover}
 .site-footer{background:#1b0912;border-top:1px solid rgba(216,180,119,.35)}
-.gallery-page-hero,.enquiry-page-hero{background:linear-gradient(110deg,rgba(34,10,20,.96),rgba(75,21,41,.78)),url("https://shaandaar-cdn.b-cdn.net/posts/wp-import-69cf3ca7c57a2211057721-chatgpt-image-feb-10-2026-04-57-13-pm.png") center/cover}
-.gallery-page-hero:after,.enquiry-page-hero:after{background:linear-gradient(90deg,#2a101b 0%,rgba(42,16,27,.12) 100%),url("https://weddingsutra.com/images/wedding-images/blog-images/mandaps-2025/mandaps-img21.jpg") center/cover}
+.gallery-page-hero,.enquiry-page-hero{background:linear-gradient(110deg,rgba(34,10,20,.96),rgba(75,21,41,.78)),url("https://www.indianweddingplanners.in/content/images/Featured-Weddings/amitsanjana-mehendi3.jpg") center/cover}
+.gallery-page-hero:after,.enquiry-page-hero:after{background:linear-gradient(90deg,#2a101b 0%,rgba(42,16,27,.12) 100%),url("https://image.wedmegood.com/resized/720X/uploads/member/10124/1739098835_WhatsApp_Image_2024_12_16_at_11.04.45_AM.jpeg") center/cover}
 .gallery-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .gallery-page-grid .gallery-item{min-height:310px;border:6px solid #fff;border-radius:3px;box-shadow:0 18px 42px rgba(38,12,24,.1)}
 .gallery-page-grid .gallery-item-large{grid-row:span 2;min-height:640px}
