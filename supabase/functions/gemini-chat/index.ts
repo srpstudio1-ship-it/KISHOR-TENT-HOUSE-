@@ -74,13 +74,16 @@ Deno.serve(async (request: Request) => {
 
   const message = typeof body?.message === "string" ? body.message.trim() : "";
   if (!message || message.length > 1200) return jsonResponse({ error: "Please send a message between 1 and 1,200 characters." }, 400);
+  const adminHelp = body?.adminHelp === true;
+  const credentialPattern = /(?:password|passcode|otp|api[\s_-]?key|secret(?:\s+key)?|recovery\s+code|access\s+token)\s*(?:is|:|=)\s*\S+/i;
+  if (adminHelp && credentialPattern.test(message)) return jsonResponse({ error: "For your security, do not send passwords, OTPs, API keys or tokens to Kishor AI. Your signed-in admin session is enough." }, 400);
 
   const incomingHistory = Array.isArray(body?.history) ? body.history.slice(-10) : [];
   const history: { role: "user" | "model"; text: string }[] = [];
   for (const item of incomingHistory) {
     if (!item || (item.role !== "user" && item.role !== "model") || typeof item.text !== "string") continue;
     const text = item.text.trim().slice(0, 1200);
-    if (text) history.push({ role: item.role, text });
+    if (text && !(adminHelp && credentialPattern.test(text))) history.push({ role: item.role, text });
   }
 
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
