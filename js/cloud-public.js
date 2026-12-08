@@ -49,7 +49,7 @@ async function loadHomeMedia(){
 async function loadGallery(filter){
   galleryFilter=filter||galleryFilter;
   var grid=el("galleryGrid");if(!grid)return;
-  if(staticGalleryCards===null)staticGalleryCards=Array.prototype.slice.call(grid.querySelectorAll("[data-local-gallery]"));
+  if(staticGalleryCards===null){staticGalleryCards=Array.prototype.slice.call(grid.querySelectorAll(".kth-rj-category"));if(!staticGalleryCards.length)staticGalleryCards=Array.prototype.slice.call(grid.querySelectorAll("[data-local-gallery]"));}
   var hasStaticFallback=!!(staticGalleryCards&&staticGalleryCards.length);
   if(!client){if(!hasStaticFallback)galleryMessage("The online gallery will appear here once the website database is connected.");return;}
   if(!hasStaticFallback)galleryMessage("Loading event photos and videos...");
