@@ -197,7 +197,7 @@ var result=await client.from("bookings").select("*").order("created_at",{ascendi
 if(result.error){message("bookingStatus",result.error.message,true);return;}
 var body=el("bookingsBody");body.replaceChildren();
 (result.data||[]).forEach(function(item){
-var row=document.createElement("tr");cell(row,item.public_reference);cell(row,item.full_name);cell(row,item.phone);cell(row,item.event_type);cell(row,item.event_date);cell(row,item.requirements);cell(row,item.status);
+var row=document.createElement("tr");cell(row,item.public_reference);cell(row,item.full_name);cell(row,item.phone);cell(row,item.event_type);cell(row,item.event_date);cell(row,item.venue);cell(row,item.guest_range);cell(row,item.customer_notes||item.requirements);cell(row,item.status);
 var td=document.createElement("td"),select=document.createElement("select");
 ["Waiting","Approved","Declined","Completed"].forEach(function(status){var option=document.createElement("option");option.value=status;option.textContent=status;option.selected=status===item.status;select.appendChild(option);});
 select.addEventListener("change",async function(){select.disabled=true;var update=await client.from("bookings").update({status:select.value}).eq("id",item.id);select.disabled=false;if(update.error){message("bookingStatus",update.error.message,true);return;}await log("BOOKING_STATUS_CHANGED",item.public_reference+" → "+select.value);message("bookingStatus","Booking status saved.");});
