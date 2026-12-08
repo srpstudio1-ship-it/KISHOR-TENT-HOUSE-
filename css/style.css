@@ -83,3 +83,11 @@
 :focus-visible{outline:3px solid var(--brass);outline-offset:3px}
 :target{scroll-margin-top:110px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* Scroll-aware video controls: playback starts muted; sound needs a visitor gesture. */
+.kth-video-sound-control{position:fixed;right:24px;bottom:92px;z-index:9999;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:12px 17px;background:rgba(36,26,34,.94);color:#fff;font:700 12px/1.2 var(--sans,Arial,sans-serif);letter-spacing:.2px;box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:pointer;backdrop-filter:blur(10px)}
+.kth-video-sound-control:hover{background:#8d3f3b}
+.kth-video-sound-control:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.kth-video-sound-control[hidden]{display:none}
+@media(max-width:680px){.kth-video-sound-control{right:14px;bottom:84px;padding:11px 14px;font-size:11px}}
