@@ -100,7 +100,6 @@ Deno.serve(async (request: Request) => {
 
   // Admin guidance requires a verified Supabase session and owner/admin role.
   // A password is never accepted as a chat message or forwarded to the model.
-  const adminHelp = body?.adminHelp === true;
   if (adminHelp) {
     const authorization = request.headers.get("authorization") || "";
     const accessToken = authorization.replace(/^Bearer\s+/i, "").trim();
