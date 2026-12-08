@@ -90,9 +90,12 @@ var date=byId("bookingDate");if(date){var now=new Date();date.min=[now.getFullYe
 form.addEventListener("submit",async function(event){
 event.preventDefault();if(!form.reportValidity())return;
 var data={name:byId("bookingName").value.trim(),phone:byId("bookingPhone").value.replace(/\D/g,""),event:byId("bookingEvent").value,date:byId("bookingDate").value,guests:byId("bookingGuests")?byId("bookingGuests").value:"",venue:byId("bookingVenue")?byId("bookingVenue").value.trim():"",notes:byId("bookingNotes")?byId("bookingNotes").value.trim():""};
-var status=byId("bookingFormStatus"),button=byId("bookingSubmit");if(status){status.className="form-status";status.textContent="Submitting your enquiry...";}
+var status=byId("bookingFormStatus"),button=byId("bookingSubmit"),whatsappWindow=null;
+if(status){status.className="form-status";status.textContent="Saving your enquiry and opening WhatsApp...";}
 if(button){button.disabled=true;button.classList.add("is-loading");}
 try{
+/* Reserve the new tab during the user's tap; mobile browsers may block pop-ups after an async database save. */
+whatsappWindow=window.open("about:blank","_blank");
 var reference=await window.KTHCloud.submitBooking(data);
 var emailSent=false;
 try{
@@ -116,9 +119,11 @@ try{
  var emailResult=await emailResponse.json().catch(function(){return {};});
  emailSent=!!(emailResponse.ok&&(emailResult.success===true||emailResult.success==="true"));
 }catch(emailError){console.warn("Email notification could not be confirmed:",emailError);}
+var waDestination=whatsappUrl(data,reference);
+if(whatsappWindow&&!whatsappWindow.closed){whatsappWindow.location.href=waDestination;}
 if(status){
- status.textContent="Enquiry saved to the website booking system. Reference: "+reference+". "+(emailSent?"Email notification sent to Kishor Tent House. ":"Email delivery needs activation or retry. ")+ "Send the details to our team on WhatsApp:";
- addWhatsAppLink(status,whatsappUrl(data,reference),"Continue to WhatsApp");
+ status.textContent="Enquiry saved on the website. Reference: "+reference+". "+(emailSent?"Email notification sent. ":"Email delivery needs activation or retry. ")+(whatsappWindow&&!whatsappWindow.closed?"WhatsApp has opened with your full message. Tap Send there.":"Allow pop-ups or use the WhatsApp link below to send your full enquiry.");
+ if(!whatsappWindow||whatsappWindow.closed)addWhatsAppLink(status,waDestination,"Open WhatsApp with full enquiry");
  if(!emailSent){
   var mailBody=["Reference: "+reference,"Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].join("\\n");
   var mail=document.createElement("a");mail.href="mailto:kishoretenthouse1@gmail.com?subject="+encodeURIComponent("New Kishor Tent House enquiry "+reference)+"&body="+encodeURIComponent(mailBody);mail.className="form-fallback-link";mail.textContent="Email the enquiry instead";status.appendChild(document.createTextNode(" "));status.appendChild(mail);
@@ -126,7 +131,9 @@ if(status){
 }
 form.reset();
 }catch(error){
-if(status){status.className="form-status error";status.textContent=(error.message||"The online enquiry service is not connected.")+" The enquiry has not been saved online. You can still send it to our team:";addWhatsAppLink(status,whatsappUrl(data,""),"Open WhatsApp with your enquiry");}
+var fallbackWa=whatsappUrl(data,"");
+if(whatsappWindow&&!whatsappWindow.closed){whatsappWindow.location.href=fallbackWa;}
+if(status){status.className="form-status error";status.textContent=(error.message||"The online enquiry service is not connected.")+" Website save failed; WhatsApp will still open so you can send the details. Please contact us to confirm the enquiry is recorded.";if(!whatsappWindow||whatsappWindow.closed)addWhatsAppLink(status,fallbackWa,"Open WhatsApp with full enquiry");}
 }
 finally{if(button){button.disabled=false;button.classList.remove("is-loading");}}
 });
