@@ -101,6 +101,21 @@ function actionButton(label,kind,fn){var button=document.createElement("button")
 function inr(value){return "₹"+(Number(value)||0).toLocaleString("en-IN",{maximumFractionDigits:2});}
 function downloadJson(filename,data){var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
 async function log(action,details){if(!client||!user)return;var result=await client.from("admin_audit_logs").insert({action:action,details:details||"",actor_id:user.id});if(result.error)console.warn("Audit write failed",result.error.message);}
+var adminAiHistory=[];
+function addAdminAiMessage(value,role){var box=el("adminAiMessages");if(!box)return;var node=document.createElement("div");node.style.cssText="padding:11px 13px;border:1px solid var(--line);background:"+(role==="user"?"#282d3e":"#151a29")+";color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere";node.textContent=value;box.appendChild(node);box.scrollTop=box.scrollHeight;}
+async function submitAdminAi(event){
+ event.preventDefault();if(!client||!user){message("adminAiStatus","Sign in with an authorized admin account first.",true);return;}
+ var input=el("adminAiInput"),button=el("adminAiSend"),question=input.value.trim();if(!question)return;
+ addAdminAiMessage(question,"user");input.value="";button.disabled=true;message("adminAiStatus","Kishor AI is preparing admin guidance…");
+ try{
+  var result=await client.functions.invoke("gemini-chat",{body:{message:question,history:adminAiHistory.slice(-8),adminHelp:true}});
+  if(result.error)throw result.error;
+  if(!result.data||result.data.error)throw new Error(result.data&&result.data.error||"Admin help is temporarily unavailable.");
+  var answer=String(result.data.reply||"No answer was returned.");addAdminAiMessage(answer,"assistant");
+  adminAiHistory.push({role:"user",text:question},{role:"model",text:answer});adminAiHistory=adminAiHistory.slice(-10);message("adminAiStatus","Verified admin session · "+(result.data.model||"Kishor AI"));
+ }catch(error){message("adminAiStatus",error.message||"Could not reach Kishor AI admin help.",true);}
+ finally{button.disabled=false;input.focus();}
+}
 function showApp(){el("loginView").classList.add("hidden");el("appView").classList.remove("hidden");text("welcomeText","Signed in as "+user.email);text("roleBadge",String(role).toUpperCase());}
 function showLogin(info){el("appView").classList.add("hidden");el("loginView").classList.remove("hidden");if(info)message("loginError",info,true);}
 async function authorize(account){
@@ -336,7 +351,7 @@ document.addEventListener("DOMContentLoaded",async function(){
 fillFilters();renderFeatureGrid();renderToolFields(el("recordCategory").value,{});updateCalculators();el("recordCategory").addEventListener("change",function(){renderToolFields(this.value,{});});
 document.querySelectorAll(".navbtn[data-view]").forEach(function(button){button.addEventListener("click",function(){switchPage(button.dataset.view);});});
 el("loginForm").addEventListener("submit",async function(event){event.preventDefault();message("loginError","");var button=el("loginButton");button.disabled=true;button.textContent="Checking...";var result=await client.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});button.disabled=false;button.textContent="Sign in securely";if(result.error){message("loginError",result.error.message,true);return;}await authorize(result.data.user);});
-el("logoutButton").addEventListener("click",signOut);el("knowledgeForm").addEventListener("submit",saveKnowledge);el("refreshBookings").addEventListener("click",bookings);el("uploadButton").addEventListener("click",uploadMedia);el("recordForm").addEventListener("submit",saveRecord);el("recordFilter").addEventListener("change",records);el("recordSearch").addEventListener("input",records);el("refreshActivity").addEventListener("click",activity);el("exportButton").addEventListener("click",backup);el("exportRecordsButton").addEventListener("click",exportRecords);
+el("logoutButton").addEventListener("click",signOut);if(el("adminAiForm"))el("adminAiForm").addEventListener("submit",submitAdminAi);el("knowledgeForm").addEventListener("submit",saveKnowledge);el("refreshBookings").addEventListener("click",bookings);el("uploadButton").addEventListener("click",uploadMedia);el("recordForm").addEventListener("submit",saveRecord);el("recordFilter").addEventListener("change",records);el("recordSearch").addEventListener("input",records);el("refreshActivity").addEventListener("click",activity);el("exportButton").addEventListener("click",backup);el("exportRecordsButton").addEventListener("click",exportRecords);
 el("cancelRecordEdit").addEventListener("click",function(){el("recordForm").reset();el("recordEditId").value="";renderToolFields(el("recordCategory").value,{});el("saveRecordButton").textContent="Save record to cloud";message("recordsStatus","Form cleared.");});
 ["gstBase","gstRate","discountBase","discountRate","balanceTotal","balancePaid","stockQty","stockRate"].forEach(function(id){el(id).addEventListener("input",updateCalculators);});
 var cfg=window.KTH_SUPABASE_CONFIG||{};
