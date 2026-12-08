@@ -1,0 +1,70 @@
+/* Kishor Tent House — royal Indian wedding visual refresh. All sample photos are inspiration references. */
+:root{--kth-wine:#641b2d;--kth-wine-deep:#260d18;--kth-gold:#d5ad70;--kth-ivory:#fff9f0;--kth-sand:#f1e5d6}
+body{background:var(--kth-ivory)}
+.announcement{background:var(--kth-wine-deep)}
+.site-header{box-shadow:0 10px 36px rgba(40,12,24,.09)}
+.brand-symbol{border-radius:12px}
+.main-nav{gap:clamp(18px,3vw,42px)}
+.main-nav a{font-size:10px;letter-spacing:1px}
+.header-cta,.button-accent{background:linear-gradient(135deg,#9b3948,#5d172a);border-color:#8a2b3c}
+.hero{min-height:790px;height:min(900px,calc(100svh - 120px));background:#210d16}
+.hero-image{background-image:linear-gradient(90deg,rgba(27,8,17,.92),rgba(27,8,17,.58) 48%,rgba(27,8,17,.12)),url("https://weddingsutra.com/images/showman-events-tanisha-dev-thumb.jpg")!important;background-position:center 45%;background-size:cover}
+.hero-vignette{background:linear-gradient(0deg,rgba(25,7,15,.55),transparent 42%)}
+.hero-content{max-width:1280px}
+.hero h1{font-size:clamp(58px,7.5vw,108px);max-width:780px}
+.hero-visual{width:min(43vw,590px);right:max(3vw,calc((100vw - 1280px)/2));top:12%;height:76%}
+.hero-visual-main{width:72%;height:78%}
+.hero-visual-top,.hero-visual-bottom{width:43%;height:35%}
+.hero-visual figure{border:6px solid rgba(255,249,240,.95);box-shadow:0 26px 70px rgba(0,0,0,.32)}
+.hero-visual img{width:100%;height:100%;object-fit:cover}
+.intro-section{background:#fffaf3}
+.services-section,.gallery-page-section{background:#f2e6d8}
+.service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.service-card{border-radius:5px;overflow:hidden}
+.service-image{height:340px}
+.service-card-tall .service-image{height:410px}
+.service-image img,.service-photo-strip img{object-fit:cover}
+.service-info h3{font-size:clamp(22px,2vw,29px)}
+.service-photo-strip img{height:100px}
+.home-gallery-grid{grid-template-columns:1.2fr 1fr 1fr;gap:18px}
+.home-gallery-grid a{border:5px solid #fff;box-shadow:0 18px 46px rgba(48,15,28,.13)}
+.approach-section{background:linear-gradient(135deg,#2a101b,#51182c)}
+.planning-section{background:#f5eadc}
+.step-card,.booking-form-card{border-radius:8px}
+.contact-section{background:#210d16}
+.contact-photo{background-image:linear-gradient(90deg,rgba(31,8,17,.9),rgba(31,8,17,.38)),url("https://www.weddingsutra.com/images/wedding-images/desti_wed/saudamini-rushabh/saudamini-rushabh-img46.webp")!important;background-size:cover;background-position:center 48%}
+.site-footer{background:#1b0912}
+.gallery-page-hero,.enquiry-page-hero{background:linear-gradient(110deg,rgba(34,10,20,.97),rgba(75,21,41,.82)),url("https://cdn0.weddingwire.in/vendor/4110/3_2/1280/jpg/sai00273_15_124110-172025562045603.jpeg") center/cover}
+.gallery-page-hero:after,.enquiry-page-hero:after{background:linear-gradient(90deg,#2a101b 0%,rgba(42,16,27,.1) 100%),url("https://weddingsutra.com/images/wedding-images/real_wed/featured/neomi-rakshit/neomi-rakshit-img32.jpg") center/cover}
+.gallery-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gallery-page-grid .gallery-item{min-height:300px;border:6px solid #fff;border-radius:4px}
+.gallery-page-grid .gallery-item-large{grid-row:span 2;min-height:620px}
+.gallery-page-grid .gallery-item img{width:100%;height:100%;object-fit:cover}
+.gallery-overlay{padding:24px;background:linear-gradient(0deg,rgba(31,8,17,.88),transparent 78%)}
+.gallery-overlay strong{font-family:var(--serif);font-size:22px}
+.enquiry-workspace{background:#f5eadc}
+.enquiry-layout{align-items:start}
+.booking-form-card{box-shadow:0 22px 70px rgba(53,19,32,.13)}
+.form-card-heading h3{color:#321522}
+.floating-whatsapp{box-shadow:0 12px 34px rgba(22,139,89,.3)}
+@media(max-width:900px){
+ .hero{min-height:740px}
+ .hero-visual{width:48vw;right:1vw;opacity:.76}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gallery-page-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .hero{min-height:740px;height:auto}
+ .hero-visual{width:70vw;height:44%;right:-17vw;top:5%;opacity:.28}
+ .hero-content{padding-top:100px;padding-bottom:105px}
+ .hero h1{font-size:clamp(48px,12.5vw,70px)}
+ .hero-description{max-width:95%}
+ .service-grid,.home-gallery-grid,.gallery-page-grid{grid-template-columns:1fr}
+ .service-image,.service-card-tall .service-image{height:285px}
+ .gallery-page-grid .gallery-item,.gallery-page-grid .gallery-item-large{grid-row:auto;min-height:290px}
+ .gallery-page-grid .gallery-item img{height:290px}
+ .service-photo-strip img{height:88px}
+ .header-middle{display:none}
+ .header-inner{grid-template-columns:1fr auto}
+ .main-nav{gap:0}
+}
