@@ -94,7 +94,36 @@ var status=byId("bookingFormStatus"),button=byId("bookingSubmit");if(status){sta
 if(button){button.disabled=true;button.classList.add("is-loading");}
 try{
 var reference=await window.KTHCloud.submitBooking(data);
-if(status){status.textContent="Your enquiry has been saved. Reference: "+reference+". Send the details to our team on WhatsApp:";addWhatsAppLink(status,whatsappUrl(data,reference),"Continue to WhatsApp");}
+var emailSent=false;
+try{
+ var emailPayload={
+  _subject:"New Kishor Tent House enquiry — "+reference,
+  _template:"table",
+  _captcha:"false",
+  Reference:reference,
+  Name:data.name,
+  Mobile:data.phone,
+  Event:data.event,
+  "Event date":data.date,
+  Guests:data.guests||"Not specified",
+  Venue:data.venue||"Not specified",
+  Requirements:data.notes||"Not specified"
+ };
+ var emailResponse=await fetch("https://formsubmit.co/ajax/kishoretenthouse1@gmail.com",{
+  method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+  body:JSON.stringify(emailPayload)
+ });
+ var emailResult=await emailResponse.json().catch(function(){return {};});
+ emailSent=!!(emailResponse.ok&&(emailResult.success===true||emailResult.success==="true"));
+}catch(emailError){console.warn("Email notification could not be confirmed:",emailError);}
+if(status){
+ status.textContent="Enquiry saved to the website booking system. Reference: "+reference+". "+(emailSent?"Email notification sent to Kishor Tent House. ":"Email delivery needs activation or retry. ")+ "Send the details to our team on WhatsApp:";
+ addWhatsAppLink(status,whatsappUrl(data,reference),"Continue to WhatsApp");
+ if(!emailSent){
+  var mailBody=["Reference: "+reference,"Name: "+data.name,"Mobile: "+data.phone,"Event: "+data.event,"Date: "+data.date,"Guests: "+(data.guests||"Not specified"),"Venue: "+(data.venue||"Not specified"),"Requirements: "+(data.notes||"Not specified")].join("\\n");
+  var mail=document.createElement("a");mail.href="mailto:kishoretenthouse1@gmail.com?subject="+encodeURIComponent("New Kishor Tent House enquiry "+reference)+"&body="+encodeURIComponent(mailBody);mail.className="form-fallback-link";mail.textContent="Email the enquiry instead";status.appendChild(document.createTextNode(" "));status.appendChild(mail);
+ }
+}
 form.reset();
 }catch(error){
 if(status){status.className="form-status error";status.textContent=(error.message||"The online enquiry service is not connected.")+" The enquiry has not been saved online. You can still send it to our team:";addWhatsAppLink(status,whatsappUrl(data,""),"Open WhatsApp with your enquiry");}
